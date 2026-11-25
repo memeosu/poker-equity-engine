@@ -4,6 +4,11 @@ A poker analysis tool built for study: hand evaluation, equity calculation, rang
 game-theory solvers, and a heads-up push/fold Nash solver. It runs as a Python engine, a
 FastAPI service and a Next.js front end.
 
+**Live demo:** [poker-equity-engine.vercel.app](https://poker-equity-engine.vercel.app)
+(API: [poker-equity-engine.onrender.com](https://poker-equity-engine.onrender.com/docs)).
+The API runs on a free Render instance that sleeps when idle, so the first request after a
+quiet period can take up to a minute while it wakes up.
+
 > For study and analysis only. The project does not place bets and does not connect to any
 > gambling service.
 
@@ -22,8 +27,8 @@ flowchart LR
 - **engine/**: Python package `pokerengine`. The evaluator is verified against every 7-card hand.
 - **api/**: FastAPI app with an LRU+TTL cache (Redis if `REDIS_URL` is set), per-IP token-bucket
   rate limiting, CORS, timeouts, and a Dockerfile.
-- **web/**: Next.js App Router front end with pages for equity, range grid, push/fold, solvers
-  and about.
+- **web/**: Next.js App Router front end for beginners, with pages for odds, hand charts,
+  all-in-or-fold, poker AI and a glossary.
 - **docs/**: the API contract (`API.md`), build plan, and benchmark reports.
 
 ## What it does
@@ -73,7 +78,7 @@ HTTP overhead dominates.
 
 - `engine`: 99 fast tests, plus a slow exhaustive 7-card evaluator test.
 - `api`: 48 tests covering endpoints, validation, caching, rate limiting, CORS and timeouts.
-- `web`: 9 unit tests for the hand-grid mapping and duplicate-card logic.
+- `web`: 17 unit tests for the hand-grid mapping, duplicate-card logic and plain-language helpers.
 
 CI (`.github/workflows/ci.yml`) runs lint and tests for all three parts on every push and pull request.
 
@@ -113,9 +118,12 @@ docker run --rm -p 8000:8000 -e ALLOWED_ORIGINS=http://localhost:3000 poker-api
   with separate workers.
 - **Rate limiting is per process and per IP.** It needs a shared store (for example Redis) and
   the real client address behind a proxy (`TRUST_PROXY`) to hold up under load.
-- **Not yet verified:** the Docker image has been written but not built, and the web front end
-  has been checked against the live API by building it and requesting each page, not by
-  clicking through it in a browser.
+- **Free-tier hosting.** The API runs as a Docker service on Render's free plan, which sleeps
+  when idle (cold start up to a minute). A paid instance or a keep-alive ping would remove it.
+- **Checked in a browser.** The deployed site was clicked through against the live API
+  (equity, ranges, push/fold, solvers), and the API was checked with an independent
+  brute-force evaluator.
+- **Not covered:** no automated browser tests; the web tests are unit tests only.
 
 ## Repository layout
 
