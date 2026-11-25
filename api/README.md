@@ -1,0 +1,62 @@
+# pokerapi
+
+FastAPI backend for `pokerengine`: equity (exact + Monte Carlo), range parsing and solvers.
+Analysis/education only. The contract is `docs/API.md` (base path `/api/v1`).
+
+## Run locally
+
+```bash
+cd api
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ../engine -e '.[dev]'      # add ,redis to the extras for the Redis cache
+uvicorn pokerapi.main:app --reload         # http://127.0.0.1:8000/docs
+pytest -q && ruff check .
+python bench/bench_api.py                  # rewrites ../docs/BENCHMARKS_API.md
+```
+
+Example:
+
+```bash
+curl -s localhost:8000/api/v1/equity -H 'content-type: application/json' \
+  -d '{"players":["AsAh","KK, AKs"],"board":"Td7c2h"}'
+```
+
+## Docker
+
+Build from the repository root (the image needs both `engine/` and `api/`):
+
+```bash
+docker build -f api/Dockerfile -t poker-api .
+docker run --rm -p 8000:8000 -e ALLOWED_ORIGINS=https://your-app.vercel.app poker-api
+```
+
+The server honours `$PORT` (default 8000), so it also works on Render/Fly.
+
+## Configuration (environment)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ALLOWED_ORIGINS` | `http://localhost:3000` | comma separated CORS origins |
+| `REDIS_URL` | unset | use Redis for the cache (needs `pip install '.[redis]'`) |
+| `CACHE_MAX_ENTRIES` / `CACHE_TTL_S` | 2048 / 3600 | in-memory LRU size and entry lifetime |
+| `REQUEST_TIMEOUT_S` | 60 | compute timeout; exceeded returns 503 |
+| `RATE_LIMIT_PER_MIN` / `RATE_LIMIT_BURST` | 120 / 40 | per-IP token bucket; 0 disables |
+| `TRUST_PROXY` | 0 | `1`: use the first `X-Forwarded-For` hop as client IP |
+
+## Behaviour notes
+
+- Errors are always `{"detail": "<message>"}`: 422 for schema violations and engine
+  `CardError`/`RangeError`/`ValueError`, 429 (with `Retry-After`) when rate limited, 503 on
+  timeout, 501 if the engine has no push/fold module.
+- CPU-bound work runs in the Starlette threadpool so the event loop stays responsive. On
+  timeout the caller gets 503 but the worker thread cannot be killed and finishes in the
+  background; put a reverse proxy or worker limit in front for hostile traffic.
+- Caching: key = canonical request (players parsed to sorted combo lists, dead cards sorted,
+  board, method, iterations, seed). Only deterministic results are cached: exact equity,
+  seeded Monte Carlo, and the solvers. Seedless Monte Carlo is never cached. Responses carry
+  `cached` and `elapsed_ms` (`/solve/toy` also returns `cached`, an additive field).
+- `/solve/pushfold` imports the engine solver lazily and caches per `stack_bb`.
+- Rate limiting is per process and per IP (in-memory); use an edge limiter if you scale out.
+- Tests: `pytest -m "not integration"` skips the real push/fold solve; the integration test
+  skips itself if the engine module or its data is missing.
+- Benchmarks: `docs/BENCHMARKS_API.md`.

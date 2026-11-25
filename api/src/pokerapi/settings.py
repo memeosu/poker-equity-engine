@@ -1,0 +1,48 @@
+"""Runtime configuration, read from environment variables."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+
+
+def _csv(value: str) -> list[str]:
+    return [v.strip() for v in value.split(",") if v.strip()]
+
+
+@dataclass(frozen=True)
+class Settings:
+    """All knobs for the app. ``Settings.from_env()`` reads the environment.
+
+    ALLOWED_ORIGINS      comma separated CORS origins (default: http://localhost:3000)
+    REDIS_URL            if set, use Redis as the cache backend (needs the ``redis`` package)
+    CACHE_MAX_ENTRIES    in-memory LRU capacity (default 2048)
+    CACHE_TTL_S          cache entry lifetime in seconds (default 3600)
+    REQUEST_TIMEOUT_S    per-request compute timeout; exceeded -> HTTP 503 (default 60)
+    RATE_LIMIT_PER_MIN   sustained requests/minute per client IP; 0 disables (default 120)
+    RATE_LIMIT_BURST     token bucket capacity (default 40)
+    TRUST_PROXY          "1": use the first X-Forwarded-For hop as the client IP
+    """
+
+    allowed_origins: list[str] = field(default_factory=lambda: ["http://localhost:3000"])
+    redis_url: str | None = None
+    cache_max_entries: int = 2048
+    cache_ttl_s: float = 3600.0
+    request_timeout_s: float = 60.0
+    rate_limit_per_min: float = 120.0
+    rate_limit_burst: int = 40
+    trust_proxy: bool = False
+
+    @classmethod
+    def from_env(cls, env: dict[str, str] | None = None) -> Settings:
+        e = os.environ if env is None else env
+        return cls(
+            allowed_origins=_csv(e.get("ALLOWED_ORIGINS", "http://localhost:3000")),
+            redis_url=e.get("REDIS_URL") or None,
+            cache_max_entries=int(e.get("CACHE_MAX_ENTRIES", 2048)),
+            cache_ttl_s=float(e.get("CACHE_TTL_S", 3600)),
+            request_timeout_s=float(e.get("REQUEST_TIMEOUT_S", 60)),
+            rate_limit_per_min=float(e.get("RATE_LIMIT_PER_MIN", 120)),
+            rate_limit_burst=int(e.get("RATE_LIMIT_BURST", 40)),
+            trust_proxy=e.get("TRUST_PROXY", "0") in ("1", "true", "True"),
+        )
