@@ -17,8 +17,9 @@ from pokerengine.game import StaleAction
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, games, tables
+from . import __version__, coach_routes, games, tables
 from .cache import Cache, make_cache, make_key
+from .coach.llm import OpenAICompatClient
 from .db import make_engine, upgrade
 from .ratelimit import TokenBucketLimiter
 from .schemas import (
@@ -175,6 +176,12 @@ def create_app(settings: Settings | None = None, cache: Cache | None = None) -> 
     app.state.settings = settings
     app.state.cache = cache if cache is not None else make_cache(settings)
     app.state.limiter = TokenBucketLimiter(settings.rate_limit_per_min, settings.rate_limit_burst)
+    # The coach needs a model key. Without one the endpoint answers 503 instead of failing later.
+    app.state.coach_client = (
+        OpenAICompatClient(api_key=settings.coach_api_key, base_url=settings.coach_base_url)
+        if settings.coach_api_key
+        else None
+    )
 
     # --- errors: always {"detail": "<message>"}
     @app.exception_handler(RequestValidationError)
@@ -308,6 +315,7 @@ def create_app(settings: Settings | None = None, cache: Cache | None = None) -> 
         return ToyResponse(**res, cached=hit, elapsed_ms=ms(t0))
 
     app.include_router(games.router, prefix=API)
+    app.include_router(coach_routes.router, prefix=API)
     app.include_router(tables.players_router, prefix=API)
     app.include_router(tables.router, prefix=API)
 
