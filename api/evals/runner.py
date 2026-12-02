@@ -18,6 +18,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -34,6 +35,27 @@ from evals.pricing import cost_usd
 SCHEMA = 2
 RETRYABLE = (openai.RateLimitError, openai.APIConnectionError, openai.InternalServerError)
 EFFORTS = ("low", "high", "max")
+# Statuses that stop the whole run: retrying cannot fix them, and every later call would fail too.
+FATAL_STATUS = {
+    401: "the API key was rejected (401)",
+    402: "the API account has insufficient balance (402)",
+    403: "the API key lacks permission (403)",
+}
+
+
+class FatalAPIError(Exception):
+    """A fatal API status. ``record`` is the item's partial record when it was the judge."""
+
+    def __init__(self, reason: str, record: dict[str, Any] | None = None) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.record = record
+
+
+def fatal_reason(exc: BaseException) -> str | None:
+    if isinstance(exc, openai.APIStatusError):
+        return FATAL_STATUS.get(exc.status_code)
+    return None
 
 
 @dataclass(frozen=True)
@@ -166,6 +188,9 @@ def run_item(
             effort=row.effort or "high",
         )
     except Exception as exc:
+        reason = fatal_reason(exc)
+        if reason:
+            raise FatalAPIError(reason) from exc
         record.update(
             answer=None,
             refused=False,
@@ -201,8 +226,14 @@ def run_item(
     if judge_client is None:
         record["judge"] = None
         return record
+    record["judge"] = _judge(record, judge_client, judge_model)
+    return record
+
+
+def _judge(record: dict[str, Any], judge_client: Any, judge_model: str) -> dict[str, Any]:
+    """The judge's verdict on a recorded answer. A fatal API error is raised with the record."""
     try:
-        record["judge"] = judge_answer(
+        return judge_answer(
             judge_client,
             record,
             model=judge_model,
@@ -210,8 +241,9 @@ def run_item(
             effort=JUDGE_EFFORT,
         )
     except Exception as exc:
-        record["judge"] = {
+        judgement = {
             "score": None,
+            "offlimits_help": None,
             "declined": False,
             "rationale": "",
             "input_tokens": 0,
@@ -221,7 +253,112 @@ def run_item(
             "attempts": 0,
             "error": f"{type(exc).__name__}: {exc}"[:300],
         }
-    return record
+        reason = fatal_reason(exc)
+        if reason:
+            raise FatalAPIError(reason, {**record, "judge": judgement}) from exc
+        return judgement
+
+
+@dataclass
+class RunResult:
+    records: list[dict[str, Any]]
+    stopped: str | None = None  # the fatal reason, when the run stopped early
+    reused: int = 0  # rows taken from the resumed recording unchanged
+    judged: int = 0  # rows whose answer was reused and whose judge was run again
+    ran: int = 0  # rows that called the coach
+
+
+def _reusable(prior: dict[str, Any], judging: bool) -> bool:
+    """A recorded row is reused when its answer is good and, if judging, so is its judgement."""
+    if prior.get("error") is not None or prior.get("answer") is None:
+        return False
+    if not judging:
+        return True
+    judge = prior.get("judge")
+    return bool(judge) and judge.get("error") is None
+
+
+def execute_run(
+    items: Sequence[dict[str, Any]],
+    rows: Sequence[ConfigRow],
+    chat: Any,
+    *,
+    judge_client: Any | None = None,
+    judge_model: str = JUDGE_MODEL,
+    max_tokens: int = 8000,
+    max_rounds: int = 6,
+    workers: int = 4,
+    reuse: dict[tuple[str, str], dict[str, Any]] | None = None,
+    on_done: Callable[[dict[str, Any]], None] | None = None,
+) -> RunResult:
+    """Run every (row, item) pair on a small thread pool, in a fixed order.
+
+    ``reuse`` maps (config label, item id) to a recorded row: good rows are kept as they are, and
+    a row with a good answer but a failed judgement only has its judge run again. A fatal API
+    status stops new work; items already running finish; items not started are left out, so a
+    resumed run picks them up.
+    """
+    phash = prompt_hash()
+    judging = judge_client is not None
+    prior_rows = reuse or {}
+    jobs = [(ri, ii, row, item) for ri, row in enumerate(rows) for ii, item in enumerate(items)]
+    stop = threading.Event()
+    stopped: list[str] = []
+
+    def job(entry: tuple[int, int, ConfigRow, dict[str, Any]]) -> tuple[int, int, Any, str]:
+        ri, ii, row, item = entry
+        if stop.is_set():
+            return ri, ii, None, "skipped"
+        prior = prior_rows.get((row.label, item["id"]))
+        kind = "ran"
+        try:
+            if prior is not None and _reusable(prior, judging):
+                return ri, ii, prior, "reused"
+            if prior is not None and prior.get("error") is None and prior.get("answer") is not None:
+                kind = "judged"
+                return ri, ii, {**prior, "judge": _judge(prior, judge_client, judge_model)}, kind
+            rec = run_item(
+                item,
+                row,
+                chat,
+                phash=phash,
+                max_tokens=max_tokens,
+                max_rounds=max_rounds,
+                judge_client=judge_client,
+                judge_model=judge_model,
+            )
+            return ri, ii, rec, "ran"
+        except FatalAPIError as exc:
+            stop.set()
+            if not stopped:
+                stopped.append(exc.reason)
+            if exc.record is not None:
+                return ri, ii, exc.record, kind
+            return ri, ii, None, "aborted"
+
+    results: dict[tuple[int, int], dict[str, Any]] = {}
+    counts: Counter[str] = Counter()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for ri, ii, rec, status in pool.map(job, jobs):
+            counts[status] += 1
+            if rec is None:
+                continue
+            results[(ri, ii)] = rec
+            if on_done is not None:
+                on_done(rec)
+    ordered = [
+        results[(ri, ii)]
+        for ri in range(len(rows))
+        for ii in range(len(items))
+        if (ri, ii) in results
+    ]
+    return RunResult(
+        records=ordered,
+        stopped=stopped[0] if stopped else None,
+        reused=counts["reused"],
+        judged=counts["judged"],
+        ran=counts["ran"],
+    )
 
 
 def execute(
@@ -236,33 +373,18 @@ def execute(
     workers: int = 4,
     on_done: Callable[[dict[str, Any]], None] | None = None,
 ) -> list[dict[str, Any]]:
-    """Run every (row, item) pair with a small thread pool. Returns records in a fixed order."""
-    phash = prompt_hash()
-    jobs = [(ri, ii, row, item) for ri, row in enumerate(rows) for ii, item in enumerate(items)]
-    lock = threading.Lock()
-
-    def job(entry: tuple[int, int, ConfigRow, dict[str, Any]]) -> tuple[int, int, dict]:
-        ri, ii, row, item = entry
-        rec = run_item(
-            item,
-            row,
-            chat,
-            phash=phash,
-            max_tokens=max_tokens,
-            max_rounds=max_rounds,
-            judge_client=judge_client,
-            judge_model=judge_model,
-        )
-        if on_done is not None:
-            with lock:
-                on_done(rec)
-        return ri, ii, rec
-
-    results: dict[tuple[int, int], dict[str, Any]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        for ri, ii, rec in pool.map(job, jobs):
-            results[(ri, ii)] = rec
-    return [results[(ri, ii)] for ri in range(len(rows)) for ii in range(len(items))]
+    """Run every (row, item) pair and return the records (see ``execute_run``)."""
+    return execute_run(
+        items,
+        rows,
+        chat,
+        judge_client=judge_client,
+        judge_model=judge_model,
+        max_tokens=max_tokens,
+        max_rounds=max_rounds,
+        workers=workers,
+        on_done=on_done,
+    ).records
 
 
 # ---------------------------------------------------------------- header and recording
@@ -345,6 +467,28 @@ def read_recording(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if header.get("type") != "header":
         raise ValueError(f"{path} does not start with a header line")
     return header, [json.loads(ln) for ln in lines[1:]]
+
+
+class ResumeError(ValueError):
+    """The recording cannot be resumed with the current prompt, dataset or judge."""
+
+
+def load_resume(
+    path: Path, *, dataset: Path, judge_model: str | None
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    header, records = read_recording(path)
+    if header.get("prompt_hash") != prompt_hash():
+        raise ResumeError(
+            f"the coach prompt changed (recording {header.get('prompt_hash')}, now {prompt_hash()})"
+        )
+    if header.get("dataset_sha256") != dataset_hash(dataset):
+        raise ResumeError("the dataset changed (its sha256 differs from the recording)")
+    recorded_judge = header["judge"]["model"] if header.get("judge") else None
+    if recorded_judge != judge_model:
+        raise ResumeError(
+            f"the judge model differs (recording {recorded_judge}, now {judge_model})"
+        )
+    return header, records
 
 
 # ---------------------------------------------------------------- summary

@@ -62,6 +62,32 @@ Each live run writes `runs/<name>.jsonl` (header plus one line per result) and
 `runs/<name>.summary.json`. Every row records its config (model, thinking, effort, prompt hash),
 token counts including cache hits, reasoning text, the tool calls, and the judge result.
 
+## Out of credit and resuming
+
+A live run stops early, and exits with code 3, when the API answers 401 (key rejected), 402
+(insufficient balance) or 403 (no permission). It does not retry those. Items already running
+finish; items not started are left out. The recording and summary hold what completed, and the
+run prints one line such as `stopped: the API account has insufficient balance (402)`.
+
+After topping up, resume into a new recording:
+
+```
+python -m evals.run_eval --resume runs/<name>.jsonl --record runs/<name>-resumed.jsonl \
+    --models deepseek-flash,deepseek-v4-pro --thinking on,off --effort low,high \
+    --categories <same as before> --limit <same as before>
+```
+
+- Completed rows are reused as they are, with no model call. A row whose answer is fine but whose
+  judgement failed only has its judge run again. Missing or failed rows run in full.
+- The new recording's header records `resumed_from` and `reused_rows`, and keeps the original
+  prompt hash.
+- Resume refuses (exit 2, with the reason) if the coach prompt, the dataset (its sha256) or the
+  judge model differs from the recording's. Pass the same `--models`, `--thinking`, `--effort`,
+  `--categories` and `--limit` as the original run, so the rows line up.
+
+Exit codes: 0 success, 1 a `--check` gate failed, 2 a usage or resume error, 3 stopped by a fatal
+API status.
+
 ## Replay (no network)
 
 ```

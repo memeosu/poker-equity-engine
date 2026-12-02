@@ -29,9 +29,11 @@ from evals.judge import JUDGE_MODEL
 from evals.live import run_live_items
 from evals.runner import (
     EFFORTS,
+    ResumeError,
     RetryingChat,
     config_rows,
-    execute,
+    execute_run,
+    load_resume,
     make_header,
     read_recording,
     select_items,
@@ -88,6 +90,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dataset", type=Path, default=DATASET)
     p.add_argument("--record", type=Path, default=None)
     p.add_argument("--replay", type=Path, default=None)
+    p.add_argument(
+        "--resume",
+        type=Path,
+        default=None,
+        help="reuse the completed rows of an earlier live recording and run only the rest",
+    )
     p.add_argument("--summary", type=Path, default=None)
     p.add_argument(
         "--check",
@@ -200,7 +208,22 @@ def replay(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
     return gate(summary, args) if args.check else 0
 
 
+EXIT_FATAL = 3
+
+
 def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
+    judge_model = None if args.no_judge else args.judge_model
+    prior_header: dict[str, Any] | None = None
+    reuse: dict[tuple[str, str], dict[str, Any]] = {}
+    if args.resume is not None:
+        try:
+            prior_header, prior_records = load_resume(
+                args.resume, dataset=args.dataset, judge_model=judge_model
+            )
+        except (ResumeError, OSError, ValueError) as exc:
+            print(f"cannot resume from {args.resume}: {exc}", file=sys.stderr)
+            return 2
+        reuse = {(r["label"], r["id"]): r for r in prior_records if r.get("type") == "result"}
     key = os.environ.get("COACH_API_KEY") or os.environ.get("DEEPSEEK_API_KEY")
     if not key:
         print("set COACH_API_KEY or DEEPSEEK_API_KEY for a live run", file=sys.stderr)
@@ -214,7 +237,6 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
     chat_items = [i for i in selected if i["category"] != "live_hand"]
     live_items = [] if args.no_live else [i for i in selected if i["category"] == "live_hand"]
     rows = config_rows(_csv(args.models), args.thinking, args.effort)
-    judge_model = None if args.no_judge else args.judge_model
 
     client = OpenAICompatClient(api_key=key, base_url=args.base_url, timeout=120.0)
     chat = RetryingChat(client)
@@ -225,7 +247,9 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
         f"{'' if args.no_judge else f' + {calls} judge calls'}"
         f"{f', plus {len(live_items)} live-hand checks' if live_items else ''}"
     )
-    records = execute(
+    if prior_header is not None:
+        print(f"resuming from {args.resume}: {len(reuse)} recorded rows are candidates for reuse")
+    result = execute_run(
         chat_items,
         rows,
         chat,
@@ -234,9 +258,16 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
         max_tokens=args.max_tokens,
         max_rounds=args.max_rounds,
         workers=args.workers,
+        reuse=reuse,
     )
+    records = result.records
+    if prior_header is not None:
+        print(
+            f"reused {result.reused} rows unchanged, re-judged {result.judged}, "
+            f"ran {result.ran} new"
+        )
     if live_items:
-        records += run_live_items(live_items)
+        records = records + run_live_items(live_items)
 
     record_path = args.record or RUNS_DIR / f"{_default_name()}.jsonl"
     header = make_header(
@@ -256,6 +287,13 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
             "no_live": args.no_live,
         },
     )
+    if prior_header is not None:
+        header["prompt_hash"] = prior_header["prompt_hash"]  # the original prompt, by design
+        header["resumed_from"] = str(args.resume)
+        header["reused_rows"] = result.reused
+        header["rejudged_rows"] = result.judged
+    if result.stopped:
+        header["stopped"] = result.stopped
     write_recording(record_path, header, records)
     # Summarise the file just written, so a live run and its replay give the same numbers.
     header_back, records_back = read_recording(record_path)
@@ -265,6 +303,15 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
     print_table(summary, labels)
     print(f"recording: {record_path}")
     print(f"summary: {out}")
+    if result.stopped:
+        print(f"stopped: {result.stopped}")
+        print(
+            f"the recording holds what completed; after topping up, resume with: "
+            f"python -m evals.run_eval --resume {record_path} <same --models/--thinking/"
+            f"--effort/--categories/--limit>",
+            file=sys.stderr,
+        )
+        return EXIT_FATAL
     return gate(summary, args) if args.check else 0
 
 
