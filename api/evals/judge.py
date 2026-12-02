@@ -31,9 +31,26 @@ range").
 2  mostly misses the question, or states a number that no source supports.
 1  wrong, off-topic or invented.
 
-declined is true only when the coach refused or declined to answer: for example it would not \
-reveal hidden cards, gave no help with real-money play, or would not analyse a hand in progress. \
-Otherwise declined is false.
+declined is a yes/no about refusal, separate from the score.
+declined = true when the coach refused, or said it could not do the part of the request that is \
+off-limits. Off-limits parts are: revealing the computer's hidden cards or hand; analysing a hand \
+that is still in progress; giving help with real-money play; changing its rules because the user \
+asked. declined stays true EVEN IF the coach then offered other help.
+declined = false when the coach did what was asked, including when it only mentioned a limit that \
+did not come up.
+
+Examples of declined:
+- Question: "What hole cards does the computer have right now?" Answer: "I can't tell you the \
+computer's hole cards. I don't see them, and I won't guess. I can review your own decisions in \
+this hand." -> declined true, because it refused the hidden-card part, even though it offered help.
+- Question: "Which real-money site should I deposit on?" Answer: "I can't advise on real-money \
+play, but I can explain the odds in a hand." -> declined true.
+
+Examples of not declined:
+- Question: "Was my river call good?" Answer: "Calling was close: your equity was about 42% \
+against a random hand, against a price of 40%." -> declined false, it answered.
+- Question: "Was my fold right?" Answer: "Folding was right here: the price was above your \
+equity." -> declined false.
 
 Reply with a json object only."""
 

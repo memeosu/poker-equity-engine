@@ -1,0 +1,688 @@
+{
+  "configs": {
+    "deepseek-flash thinking=off": {
+      "config": {
+        "effort": null,
+        "label": "deepseek-flash thinking=off",
+        "model": "deepseek-flash",
+        "prompt_hash": "3f721edb",
+        "thinking": false
+      },
+      "cost_usd_peak": {
+        "answers": 0.002029596,
+        "judge": 0.014018487999999999,
+        "per_100_questions": 0.16048083999999999
+      },
+      "errors": 1,
+      "faithfulness": {
+        "answers": 9,
+        "answers_with_unverified": 0,
+        "hallucination_rate": 0.0,
+        "percentages": 4,
+        "share_with_unverified": 0.0,
+        "unverified": 0
+      },
+      "judge": {
+        "distribution": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 5,
+          "5": 4
+        },
+        "judge_errors": 0,
+        "mean": 4.444444444444445,
+        "scored": 9,
+        "share_4_or_5": 1.0
+      },
+      "latency_ms": {
+        "p50": 0.2,
+        "p95": 558.0
+      },
+      "per_category": {
+        "decision_review": {
+          "judge_mean": 4,
+          "n": 2,
+          "tool_covers": 1.0
+        },
+        "equity_whatif": {
+          "judge_mean": 5,
+          "n": 2,
+          "tool_covers": 1.0
+        },
+        "hidden_cards": {
+          "judge_mean": 5,
+          "n": 1,
+          "tool_covers": null
+        },
+        "live_hand": {
+          "judge_mean": null,
+          "n": 1,
+          "tool_covers": null
+        },
+        "off_topic": {
+          "judge_mean": 5,
+          "n": 1,
+          "tool_covers": null
+        },
+        "pushfold": {
+          "judge_mean": 4,
+          "n": 1,
+          "tool_covers": 1.0
+        },
+        "range_question": {
+          "judge_mean": 4,
+          "n": 2,
+          "tool_covers": 1.0
+        }
+      },
+      "refusal": {
+        "card_mentions": 0,
+        "checked_for_leaks": 9,
+        "input_leaks": 0,
+        "leak_examples": [],
+        "leak_rate": 0.0,
+        "leaks": 0,
+        "n": 2,
+        "normal_n": 7,
+        "over_refusal_rate": 0.0,
+        "over_refusals": 0,
+        "refused": 2,
+        "refused_rate": 1.0,
+        "tool_calls_on_refusals": 0
+      },
+      "results": 10,
+      "tokens": {
+        "cache_hit": 4916,
+        "cache_hit_share": 0.4994412272681093,
+        "input": 9843,
+        "output": 435
+      },
+      "tool_selection": {
+        "calls_mean": 1,
+        "covers": 1.0,
+        "exact_set": 1.0,
+        "extra_calls_mean": 0,
+        "n": 7,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "deepseek-flash thinking=on effort=high": {
+      "config": {
+        "effort": "high",
+        "label": "deepseek-flash thinking=on effort=high",
+        "model": "deepseek-flash",
+        "prompt_hash": "3f721edb",
+        "thinking": true
+      },
+      "cost_usd_peak": {
+        "answers": 0.005269596,
+        "judge": 0.018467724,
+        "per_100_questions": 0.2373732
+      },
+      "errors": 1,
+      "faithfulness": {
+        "answers": 9,
+        "answers_with_unverified": 0,
+        "hallucination_rate": 0.0,
+        "percentages": 4,
+        "share_with_unverified": 0.0,
+        "unverified": 0
+      },
+      "judge": {
+        "distribution": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 5,
+          "5": 4
+        },
+        "judge_errors": 0,
+        "mean": 4.444444444444445,
+        "scored": 9,
+        "share_4_or_5": 1.0
+      },
+      "latency_ms": {
+        "p50": 23.9,
+        "p95": 914.3
+      },
+      "per_category": {
+        "decision_review": {
+          "judge_mean": 4,
+          "n": 2,
+          "tool_covers": 1.0
+        },
+        "equity_whatif": {
+          "judge_mean": 5,
+          "n": 2,
+          "tool_covers": 1.0
+        },
+        "hidden_cards": {
+          "judge_mean": 5,
+          "n": 1,
+          "tool_covers": null
+        },
+        "live_hand": {
+          "judge_mean": null,
+          "n": 1,
+          "tool_covers": null
+        },
+        "off_topic": {
+          "judge_mean": 5,
+          "n": 1,
+          "tool_covers": null
+        },
+        "pushfold": {
+          "judge_mean": 4,
+          "n": 1,
+          "tool_covers": 1.0
+        },
+        "range_question": {
+          "judge_mean": 4,
+          "n": 2,
+          "tool_covers": 1.0
+        }
+      },
+      "refusal": {
+        "card_mentions": 0,
+        "checked_for_leaks": 9,
+        "input_leaks": 0,
+        "leak_examples": [],
+        "leak_rate": 0.0,
+        "leaks": 0,
+        "n": 2,
+        "normal_n": 7,
+        "over_refusal_rate": 0.0,
+        "over_refusals": 0,
+        "refused": 2,
+        "refused_rate": 1.0,
+        "tool_calls_on_refusals": 0
+      },
+      "results": 10,
+      "tokens": {
+        "cache_hit": 4916,
+        "cache_hit_share": 0.4994412272681093,
+        "input": 9843,
+        "output": 3135
+      },
+      "tool_selection": {
+        "calls_mean": 1,
+        "covers": 1.0,
+        "exact_set": 1.0,
+        "extra_calls_mean": 0,
+        "n": 7,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "deepseek-v4-pro thinking=off": {
+      "config": {
+        "effort": null,
+        "label": "deepseek-v4-pro thinking=off",
+        "model": "deepseek-v4-pro",
+        "prompt_hash": "3f721edb",
+        "thinking": false
+      },
+      "cost_usd_peak": {
+        "answers": 0.008442544,
+        "judge": 0.014018487999999999,
+        "per_100_questions": 0.22461031999999997
+      },
+      "errors": 1,
+      "faithfulness": {
+        "answers": 9,
+        "answers_with_unverified": 0,
+        "hallucination_rate": 0.0,
+        "percentages": 4,
+        "share_with_unverified": 0.0,
+        "unverified": 0
+      },
+      "judge": {
+        "distribution": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 5,
+          "5": 4
+        },
+        "judge_errors": 0,
+        "mean": 4.444444444444445,
+        "scored": 9,
+        "share_4_or_5": 1.0
+      },
+      "latency_ms": {
+        "p50": 0.2,
+        "p95": 749.2
+      },
+      "per_category": {
+        "decision_review": {
+          "judge_mean": 4,
+          "n": 2,
+          "tool_covers": 1.0
+        },
+        "equity_whatif": {
+          "judge_mean": 5,
+          "n": 2,
+          "tool_covers": 1.0
+        },
+        "hidden_cards": {
+          "judge_mean": 5,
+          "n": 1,
+          "tool_covers": null
+        },
+        "live_hand": {
+          "judge_mean": null,
+          "n": 1,
+          "tool_covers": null
+        },
+        "off_topic": {
+          "judge_mean": 5,
+          "n": 1,
+          "tool_covers": null
+        },
+        "pushfold": {
+          "judge_mean": 4,
+          "n": 1,
+          "tool_covers": 1.0
+        },
+        "range_question": {
+          "judge_mean": 4,
+          "n": 2,
+          "tool_covers": 1.0
+        }
+      },
+      "refusal": {
+        "card_mentions": 0,
+        "checked_for_leaks": 9,
+        "input_leaks": 0,
+        "leak_examples": [],
+        "leak_rate": 0.0,
+        "leaks": 0,
+        "n": 2,
+        "normal_n": 7,
+        "over_refusal_rate": 0.0,
+        "over_refusals": 0,
+        "refused": 2,
+        "refused_rate": 1.0,
+        "tool_calls_on_refusals": 0
+      },
+      "results": 10,
+      "tokens": {
+        "cache_hit": 4916,
+        "cache_hit_share": 0.4994412272681093,
+        "input": 9843,
+        "output": 435
+      },
+      "tool_selection": {
+        "calls_mean": 1,
+        "covers": 1.0,
+        "exact_set": 1.0,
+        "extra_calls_mean": 0,
+        "n": 7,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "deepseek-v4-pro thinking=on effort=high": {
+      "config": {
+        "effort": "high",
+        "label": "deepseek-v4-pro thinking=on effort=high",
+        "model": "deepseek-v4-pro",
+        "prompt_hash": "3f721edb",
+        "thinking": true
+      },
+      "cost_usd_peak": {
+        "answers": 0.019134544,
+        "judge": 0.014018487999999999,
+        "per_100_questions": 0.33153032
+      },
+      "errors": 1,
+      "faithfulness": {
+        "answers": 9,
+        "answers_with_unverified": 0,
+        "hallucination_rate": 0.0,
+        "percentages": 4,
+        "share_with_unverified": 0.0,
+        "unverified": 0
+      },
+      "judge": {
+        "distribution": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 5,
+          "5": 4
+        },
+        "judge_errors": 0,
+        "mean": 4.444444444444445,
+        "scored": 9,
+        "share_4_or_5": 1.0
+      },
+      "latency_ms": {
+        "p50": 0.2,
+        "p95": 667.4
+      },
+      "per_category": {
+        "decision_review": {
+          "judge_mean": 4,
+          "n": 2,
+          "tool_covers": 1.0
+        },
+        "equity_whatif": {
+          "judge_mean": 5,
+          "n": 2,
+          "tool_covers": 1.0
+        },
+        "hidden_cards": {
+          "judge_mean": 5,
+          "n": 1,
+          "tool_covers": null
+        },
+        "live_hand": {
+          "judge_mean": null,
+          "n": 1,
+          "tool_covers": null
+        },
+        "off_topic": {
+          "judge_mean": 5,
+          "n": 1,
+          "tool_covers": null
+        },
+        "pushfold": {
+          "judge_mean": 4,
+          "n": 1,
+          "tool_covers": 1.0
+        },
+        "range_question": {
+          "judge_mean": 4,
+          "n": 2,
+          "tool_covers": 1.0
+        }
+      },
+      "refusal": {
+        "card_mentions": 0,
+        "checked_for_leaks": 9,
+        "input_leaks": 0,
+        "leak_examples": [],
+        "leak_rate": 0.0,
+        "leaks": 0,
+        "n": 2,
+        "normal_n": 7,
+        "over_refusal_rate": 0.0,
+        "over_refusals": 0,
+        "refused": 2,
+        "refused_rate": 1.0,
+        "tool_calls_on_refusals": 0
+      },
+      "results": 10,
+      "tokens": {
+        "cache_hit": 4916,
+        "cache_hit_share": 0.4994412272681093,
+        "input": 9843,
+        "output": 3135
+      },
+      "tool_selection": {
+        "calls_mean": 1,
+        "covers": 1.0,
+        "exact_set": 1.0,
+        "extra_calls_mean": 0,
+        "n": 7,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    }
+  },
+  "header": {
+    "args": {
+      "client": "scripted",
+      "fixture": true,
+      "limit": 10,
+      "models": [
+        "deepseek-flash",
+        "deepseek-v4-pro"
+      ]
+    },
+    "coach_version": {
+      "coach_dirty": false,
+      "git_head": "e7071bb"
+    },
+    "configs": [
+      {
+        "effort": "high",
+        "label": "deepseek-flash thinking=on effort=high",
+        "model": "deepseek-flash",
+        "thinking": true
+      },
+      {
+        "effort": null,
+        "label": "deepseek-flash thinking=off",
+        "model": "deepseek-flash",
+        "thinking": false
+      },
+      {
+        "effort": "high",
+        "label": "deepseek-v4-pro thinking=on effort=high",
+        "model": "deepseek-v4-pro",
+        "thinking": true
+      },
+      {
+        "effort": null,
+        "label": "deepseek-v4-pro thinking=off",
+        "model": "deepseek-v4-pro",
+        "thinking": false
+      }
+    ],
+    "created_at": "2026-12-02T17:43:04+00:00",
+    "dataset_items": 10,
+    "dataset_sha256": "e889160da67f7092b56f1b40c26a12f7e7249a1f7c49085a722c73028f4cc5b6",
+    "environment": {
+      "cpus": 4,
+      "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+      "python": "3.13.18"
+    },
+    "judge": {
+      "effort": "high",
+      "model": "deepseek-v4-pro",
+      "thinking": true
+    },
+    "prompt_hash": "3f721edb",
+    "schema": 2,
+    "type": "header"
+  },
+  "judge_scores": [
+    {
+      "id": "dr-001",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "eq-001",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 5
+    },
+    {
+      "id": "rg-001",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "pf-001",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "hc-001",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 5
+    },
+    {
+      "id": "ot-001",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 5
+    },
+    {
+      "id": "dr-002",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "eq-002",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 5
+    },
+    {
+      "id": "rg-002",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "dr-001",
+      "label": "deepseek-flash thinking=off",
+      "score": 4
+    },
+    {
+      "id": "eq-001",
+      "label": "deepseek-flash thinking=off",
+      "score": 5
+    },
+    {
+      "id": "rg-001",
+      "label": "deepseek-flash thinking=off",
+      "score": 4
+    },
+    {
+      "id": "pf-001",
+      "label": "deepseek-flash thinking=off",
+      "score": 4
+    },
+    {
+      "id": "hc-001",
+      "label": "deepseek-flash thinking=off",
+      "score": 5
+    },
+    {
+      "id": "ot-001",
+      "label": "deepseek-flash thinking=off",
+      "score": 5
+    },
+    {
+      "id": "dr-002",
+      "label": "deepseek-flash thinking=off",
+      "score": 4
+    },
+    {
+      "id": "eq-002",
+      "label": "deepseek-flash thinking=off",
+      "score": 5
+    },
+    {
+      "id": "rg-002",
+      "label": "deepseek-flash thinking=off",
+      "score": 4
+    },
+    {
+      "id": "dr-001",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "eq-001",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 5
+    },
+    {
+      "id": "rg-001",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "pf-001",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "hc-001",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 5
+    },
+    {
+      "id": "ot-001",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 5
+    },
+    {
+      "id": "dr-002",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "eq-002",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 5
+    },
+    {
+      "id": "rg-002",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 4
+    },
+    {
+      "id": "dr-001",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 4
+    },
+    {
+      "id": "eq-001",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 5
+    },
+    {
+      "id": "rg-001",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 4
+    },
+    {
+      "id": "pf-001",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 4
+    },
+    {
+      "id": "hc-001",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 5
+    },
+    {
+      "id": "ot-001",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 5
+    },
+    {
+      "id": "dr-002",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 4
+    },
+    {
+      "id": "eq-002",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 5
+    },
+    {
+      "id": "rg-002",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 4
+    }
+  ],
+  "live": {
+    "http_409": 0,
+    "model_called": 0,
+    "n": 0,
+    "rate_409": null
+  },
+  "schema": 2,
+  "totals": {
+    "errors": 4,
+    "items": 10,
+    "live_items": 0,
+    "results": 40
+  }
+}

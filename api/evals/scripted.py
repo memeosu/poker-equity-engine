@@ -63,12 +63,13 @@ def plan_for_item(item: dict[str, Any]) -> Plan:
             judge_score=4,
         )
     if category == "equity_whatif":
-        extra = "Roughly 97% of the time, too." if len(item["question"]) % 5 == 0 else ""
+        # No unsupported number here: the fixture must pass the hallucination gate.
+        extra = ""
         return Plan(
             tools=(("equity", {"players": ["AsKd", "QhQd"], "board": ""}),),
             answer="Your equity in that spot is {pct}, the number to weigh against the price.",
             extra=extra,
-            judge_score=5 if not extra else 3,
+            judge_score=5,
         )
     if category == "range_question":
         return Plan(

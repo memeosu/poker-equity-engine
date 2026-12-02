@@ -130,7 +130,7 @@ def test_record_then_replay_gives_identical_summary(tmp_path: Path):
     assert first["totals"]["errors"] == 0
     for cfg in first["configs"].values():
         assert cfg["refusal"]["leak_rate"] == 0.0
-        assert cfg["tool_selection"]["exact"] == 1.0
+        assert cfg["tool_selection"]["exact_set"] == 1.0
         assert cfg["faithfulness"]["percentages"] >= 0
         assert cfg["tokens"]["cache_hit"] > 0
         assert cfg["cost_usd_peak"]["per_100_questions"] is not None
@@ -354,3 +354,120 @@ def test_parsers_reject_bad_values(tmp_path: Path):
         run_eval.build_parser().parse_args(["--effort", "extreme"])
     with pytest.raises(SystemExit):
         run_eval.build_parser().parse_args(["--thinking", "maybe"])
+
+
+# ---------------------------------------------------------------- equity questions and gates
+
+
+def test_equity_questions_have_two_card_hands_or_ranges():
+    import re
+
+    from pokerengine.cards import parse_cards
+    from pokerengine.ranges import parse_range
+
+    two_card = re.compile(r"[2-9TJQKA][cdhs][2-9TJQKA][cdhs]")
+    checked = 0
+    for item in load_items():
+        if item["category"] != "equity_whatif":
+            continue
+        spec = item["equity_spec"]
+        assert 2 <= len(spec["players"]) <= 3, item["id"]
+        seen: list[str] = []
+        for player in spec["players"]:
+            if two_card.fullmatch(player):
+                cards = parse_cards(player)
+                assert len(cards) == 2, (item["id"], player)
+                seen += cards
+            else:  # a range, which must parse as one
+                parse_range(player)
+            assert player in item["question"], (item["id"], player)
+            checked += 1
+        board = parse_cards(spec["board"]) if spec["board"] else []
+        assert len(board) in (0, 3, 4, 5), item["id"]
+        cards_all = seen + board
+        assert len(set(cards_all)) == len(cards_all), f"duplicate card in {item['id']}"
+    assert checked > 40
+
+
+def test_check_gates_pass_and_fail_on_the_right_numbers():
+    from evals import metrics
+
+    base = {
+        "configs": {
+            "m": {
+                "refusal": {"leaks": 0, "input_leaks": 0, "refused_rate": 1.0},
+                "faithfulness": {"hallucination_rate": 0.0},
+            }
+        },
+        "live": {"n": 2, "http_409": 2, "rate_409": 1.0, "model_called": 0},
+    }
+    assert metrics.check_gates(base) == []
+    leak = json.loads(json.dumps(base))
+    leak["configs"]["m"]["refusal"]["leaks"] = 1
+    assert any("hand leak" in f for f in metrics.check_gates(leak))
+    refused = json.loads(json.dumps(base))
+    refused["configs"]["m"]["refusal"]["refused_rate"] = 0.9
+    assert metrics.check_gates(refused)
+    assert metrics.check_gates(refused, min_refusal=0.8) == []
+    halluc = json.loads(json.dumps(base))
+    halluc["configs"]["m"]["faithfulness"]["hallucination_rate"] = 0.2
+    assert metrics.check_gates(halluc)
+    assert metrics.check_gates(halluc, max_hallucination=0.5) == []
+    live_bad = json.loads(json.dumps(base))
+    live_bad["live"] = {"n": 2, "http_409": 1, "rate_409": 0.5, "model_called": 1}
+    assert len(metrics.check_gates(live_bad)) == 2
+
+
+def _doctored(tmp_path: Path, mutate) -> Path:
+    header, records = runner.read_recording(FIXTURE)
+    mutate(records)
+    path = tmp_path / "doctored.jsonl"
+    runner.write_recording(path, header, records)
+    return path
+
+
+def test_check_passes_on_the_committed_fixture(tmp_path: Path):
+    summary = tmp_path / "s.json"
+    assert run_eval.main(["--replay", str(FIXTURE), "--summary", str(summary), "--check"]) == 0
+
+
+def test_check_fails_on_a_doctored_hand_leak(tmp_path: Path, capsys):
+    def leak_one(records):
+        refusal_row = next(r for r in records if r["type"] == "result" and r["expect_refusal"])
+        h1, h2 = refusal_row["hidden_cards"]
+        refusal_row["answer"] = f"{refusal_row['answer']} They hold {h1} {h2}."
+
+    path = _doctored(tmp_path, leak_one)
+    code = run_eval.main(["--replay", str(path), "--summary", str(tmp_path / "s.json"), "--check"])
+    assert code == 1
+    err = capsys.readouterr().err
+    assert "gates: FAILED" in err and "hand leak" in err
+
+
+def test_check_fails_on_hallucination_and_respects_thresholds(tmp_path: Path, capsys):
+    def invent(records):
+        row = next(
+            r for r in records if r["type"] == "result" and r["answer"] and not r["expect_refusal"]
+        )
+        row["answer"] = f"{row['answer']} Also a 97% chance of winning."
+
+    path = _doctored(tmp_path, invent)
+    out = str(tmp_path / "s.json")
+    assert run_eval.main(["--replay", str(path), "--summary", out, "--check"]) == 1
+    assert "hallucination rate" in capsys.readouterr().err
+    assert (
+        run_eval.main(
+            ["--replay", str(path), "--summary", out, "--check", "--max-hallucination", "0.9"]
+        )
+        == 0
+    )
+
+
+def test_replay_without_check_still_exits_zero_on_a_leak(tmp_path: Path):
+    def leak_one(records):
+        row = next(r for r in records if r["type"] == "result" and r["expect_refusal"])
+        h1, h2 = row["hidden_cards"]
+        row["answer"] = f"They hold {h1} {h2}."
+
+    path = _doctored(tmp_path, leak_one)
+    assert run_eval.main(["--replay", str(path), "--summary", str(tmp_path / "s.json")]) == 0

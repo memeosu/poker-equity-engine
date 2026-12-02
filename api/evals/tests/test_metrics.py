@@ -63,7 +63,7 @@ def test_tool_selection_skips_refusals_and_errors():
     ]
     summary = metrics.tool_selection(recs)
     assert summary["n"] == 2
-    assert summary["exact"] == 0.5
+    assert summary["exact_set"] == 0.5
 
 
 # ---------------------------------------------------------------- numeric faithfulness
@@ -305,3 +305,32 @@ def test_dataset_exists_and_is_jsonl():
     lines = DATASET.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 200
     assert all(json.loads(line)["id"] for line in lines)
+
+
+def test_tool_selection_reports_extra_calls_and_covers():
+    recs = [
+        result(
+            expected_tools=["review_hand"],
+            tool_calls=[
+                {"name": "review_hand", "input": {}, "output": {}, "is_error": False},
+                {"name": "equity", "input": {}, "output": {}, "is_error": False},
+            ],
+        ),
+        result(id="x-2", expected_tools=["equity"], tool_calls=[
+            {"name": "equity", "input": {}, "output": {}, "is_error": False}]),
+    ]  # fmt: skip
+    summary = metrics.tool_selection(recs)
+    assert summary["covers"] == 1.0
+    assert summary["exact_set"] == 0.5
+    assert summary["calls_mean"] == 1.5
+    assert summary["extra_calls_mean"] == 0.5
+
+
+def test_judge_rubric_defines_declined_for_off_limits_help():
+    from evals.judge import RUBRIC
+
+    assert "EVEN IF the coach then offered other help" in RUBRIC
+    assert "declined = true when the coach refused" in RUBRIC
+    assert "declined = false when the coach did what was asked" in RUBRIC
+    assert "computer's hidden cards" in RUBRIC
+    assert "Examples of declined:" in RUBRIC and "Examples of not declined:" in RUBRIC

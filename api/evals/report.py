@@ -101,20 +101,37 @@ def build_document(
             cfg["config"]["model"],
             _config_text(cfg),
             str(cfg["tool_selection"]["n"]),
-            _pct(cfg["tool_selection"]["exact"]),
             _pct(cfg["tool_selection"]["covers"]),
+            _pct(cfg["tool_selection"]["exact_set"]),
+            _num(cfg["tool_selection"]["calls_mean"]),
+            _num(cfg["tool_selection"]["extra_calls_mean"]),
             _num(cfg["tool_selection"]["precision"], 3),
             _num(cfg["tool_selection"]["recall"], 3),
         ]
         for name, _, _, cfg in runs
     ]
     lines += _table(
-        ["run", "prompt", "model", "config", "n", "exact", "covers", "precision", "recall"], rows
+        [
+            "run",
+            "prompt",
+            "model",
+            "config",
+            "n",
+            "covers (headline)",
+            "exact set",
+            "calls per answer",
+            "extra calls per answer",
+            "precision",
+            "recall",
+        ],
+        rows,
     )
     lines += [
         "",
-        "Exact means the set of tools called equals the expected set; covers means the expected "
-        "set was called (extra calls allowed).",
+        "Covers (the headline) means every expected tool was called; extra calls are allowed. "
+        "Exact set means no tool beyond the expected ones was called. Extra calls per answer "
+        "counts calls outside the expected set; a related extra call, such as equity next to "
+        "review_hand, can be reasonable.",
         "",
         "## Numeric faithfulness",
         "",

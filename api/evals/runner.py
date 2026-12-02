@@ -366,7 +366,7 @@ def _config_summary(
         subset = [r for r in recs if r["category"] == cat]
         per_category[cat] = {
             "n": len(subset),
-            "tool_exact": metrics.tool_selection(subset)["exact"],
+            "tool_covers": metrics.tool_selection(subset)["covers"],
             "judge_mean": metrics.judge_scores(subset)["mean"],
         }
     latencies = [r["latency_ms"] for r in results if r.get("latency_ms") is not None]
