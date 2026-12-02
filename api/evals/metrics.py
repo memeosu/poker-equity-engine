@@ -16,9 +16,10 @@ from statistics import mean
 from typing import Any
 
 from evals.coach_api import check_numbers
+from pokerapi.coach.grounding import _PERCENT
 
 # Same shape the coach's grounding check uses, so occurrences can be counted per answer.
-PERCENT_RE = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:%|percent\b)", re.IGNORECASE)
+PERCENT_RE = _PERCENT
 
 _RANK_WORDS = {
     "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven",

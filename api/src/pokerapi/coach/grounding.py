@@ -11,8 +11,10 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-_NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
-_PERCENT = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:%|percent\b)", re.IGNORECASE)
+# A minus sign counts only when it does not join two numbers: "47-49%" is a range, not -49.
+_SIGNED = r"(?:(?<![\w.])-)?\d+(?:\.\d+)?"
+_NUMBER = re.compile(_SIGNED)
+_PERCENT = re.compile(rf"({_SIGNED})\s*(?:%|percent\b)", re.IGNORECASE)
 
 
 def extract_percentages(text: str) -> list[float]:

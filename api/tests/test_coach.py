@@ -839,3 +839,9 @@ def test_coach_has_its_own_small_rate_limit_and_refusals_do_not_spend_it():
         assert res.status_code == 429
         assert int(res.headers["Retry-After"]) >= 1
         assert len(fake.requests) == 2
+
+
+def test_a_range_of_percentages_is_not_read_as_a_negative_number():
+    assert extract_percentages("about 47-49 percent") == [49.0]
+    assert extract_percentages("a 51-49% split, or -5% if you fold") == [49.0, -5.0]
+    assert check_numbers("around 47-49%", [{"equity": 0.4875}]) == []
