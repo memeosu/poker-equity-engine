@@ -11,6 +11,7 @@ from __future__ import annotations
 import concurrent.futures
 import hashlib
 import json
+import os
 import platform
 import random
 import subprocess
@@ -295,14 +296,8 @@ def environment() -> dict[str, Any]:
     return {
         "python": sys.version.split()[0],
         "platform": platform.platform(),
-        "cpus": platform_cpus(),
+        "cpus": os.cpu_count() or 0,
     }
-
-
-def platform_cpus() -> int:
-    import os
-
-    return os.cpu_count() or 0
 
 
 def make_header(
@@ -399,7 +394,7 @@ def _config_summary(
         "tokens": {
             "input": inp,
             "cache_hit": hit,
-            "cache_hit_share": metrics._ratio(hit, inp),
+            "cache_hit_share": metrics.ratio(hit, inp),
             "output": sum(r.get("output_tokens", 0) for r in results),
         },
         "cost_usd_peak": {

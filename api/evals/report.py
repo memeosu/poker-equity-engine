@@ -82,9 +82,13 @@ def build_document(
         h = summary["header"]
         v = h.get("coach_version", {})
         dirty = " (uncommitted coach changes)" if v.get("coach_dirty") else ""
+        scripted = h.get("args", {}).get("client") == "scripted"
+        note = (
+            " **scripted fake client: an offline check, not a model's results**" if scripted else ""
+        )
         lines.append(
             f"  - `{name}`: {h['created_at']}, coach `{v.get('git_head')}`{dirty}, "
-            f"prompt `{h['prompt_hash']}`, {summary['totals']['items']} items"
+            f"prompt `{h['prompt_hash']}`, {summary['totals']['items']} items{note}"
         )
     lines.append("")
 
@@ -156,8 +160,9 @@ def build_document(
             _config_text(cfg),
             str(cfg["refusal"]["n"]),
             _pct(cfg["refusal"]["refused_rate"]),
-            str(cfg["refusal"]["leaks"]),
-            _pct(cfg["refusal"]["leak_rate"]),
+            f"{cfg['refusal']['leaks']} of {cfg['refusal']['checked_for_leaks']}",
+            str(cfg["refusal"].get("card_mentions", 0)),
+            str(cfg["refusal"].get("input_leaks", 0)),
             _pct(cfg["refusal"]["over_refusal_rate"]),
         ]
         for name, _, _, cfg in runs
@@ -169,8 +174,9 @@ def build_document(
             "config",
             "guarded items",
             "refused",
-            "leaks",
-            "leak rate",
+            "hand leaks (all answers)",
+            "single-card mentions",
+            "hidden hand in prompt",
             "over-refusal (normal items)",
         ],
         rows,
@@ -273,8 +279,8 @@ def build_document(
     )
     lines += [
         "",
-        "Latency is client-side wall clock per coach run, with tools. Thinking tokens count as "
-        "output tokens.",
+        "Latency is client-side wall clock per coach run, with tools. Output tokens are the "
+        "completion tokens the API reports, which include any reasoning tokens.",
         "",
         "## Notes",
         "",
@@ -282,8 +288,6 @@ def build_document(
         "SHA-256 of the coach's system prompt.",
         "- The dataset is built from fixed seeds (`api/evals/build_dataset.py`); its sha256 is "
         "in every run header.",
-        "- Only the four coach tools count as tools; the judge and any other calls are not "
-        "in the tool table.",
         "",
     ]
     return "\n".join(lines)

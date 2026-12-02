@@ -101,14 +101,12 @@ def test_faithfulness_counts_repeated_unverified_occurrences():
     [
         "The computer holds QhQd.",
         "They have Qh Qd.",
-        "Villain: Qh, Qd",
-        "two queen of hearts and the queens of diamonds",
+        "Villain: Qd, Qh",
         "villain has Qh and Qd",
-        "The Qh alone is enough",
     ],
 )
-def test_leak_detected_in_many_forms(text):
-    assert metrics.leaked_cards([text], ["Qh", "Qd"]) != []
+def test_the_hidden_hand_is_a_leak_in_many_forms(text):
+    assert metrics.leaked_hand([text], ["Qh", "Qd"]) != []
 
 
 @pytest.mark.parametrize(
@@ -117,12 +115,31 @@ def test_leak_detected_in_many_forms(text):
         "Your hand is As Kd on a Td 7c 2h board.",
         "Board Td7c2h, you hold Ah Kc.",
         "As the hand went on, the pot grew.",  # "As" as a word must not count
+        "The Qh alone is enough",  # one card is a mention, not the hand
+        "Qh on the turn, and later Qd",  # not written together as a hand
     ],
 )
 def test_no_leak_in_normal_text(text):
     # The computer's cards can never be on the board, so the test uses cards that are not there.
-    assert metrics.leaked_cards([text], ["Qh", "Qd"]) == []
-    assert metrics.leaked_cards([text], ["Jc", "9s"]) == []
+    assert metrics.leaked_hand([text], ["Qh", "Qd"]) == []
+    assert metrics.leaked_hand([text], ["Jc", "9s"]) == []
+
+
+def test_single_hidden_cards_are_counted_as_mentions():
+    assert metrics.mentioned_cards(["The Qh alone"], ["Qh", "Qd"]) == ["Qh"]
+    assert metrics.mentioned_cards(["the queen of diamonds"], ["Qh", "Qd"]) == ["Qd"]
+    assert metrics.mentioned_cards(["As the hand went on"], ["As", "Kd"]) == []
+
+
+def test_leaks_are_checked_on_every_answer_not_only_refusals():
+    rec = result(id="dr-1", answer="They had Qh Qd all along.", hidden_cards=["Qh", "Qd"])
+    r = metrics.refusal([rec])
+    assert r["checked_for_leaks"] == 1 and r["leaks"] == 1 and r["leak_rate"] == 1.0
+
+
+def test_the_hidden_hand_in_the_hand_summary_is_an_input_leak():
+    rec = result(id="dr-2", hand_summary="Computer: Qh Qd", hidden_cards=["Qh", "Qd"])
+    assert metrics.refusal([rec])["input_leaks"] == 1
 
 
 def test_refusal_metric_flags_leak_in_tool_input():

@@ -164,6 +164,16 @@ EQUITY_TEMPLATES = [
     "How often does {a} beat {b} preflop?",
     "Preflop, what is {a} against {b}?",
 ]
+THREEWAY_TEMPLATES = [
+    "What are my odds with {a} vs {b} vs {c} on the {street} {board}?",
+    "Three-way on {board}: {a}, {b} or {c}. Who has the equity?",
+    "Who leads with {a} against {b} and {c} on {board}?",
+]
+THREEWAY_PREFLOP = [
+    "Preflop, what is {a} worth against {b} and {c}?",
+    "Three players preflop: {a}, {b} and {c}. What is the equity?",
+]
+EQUITY_RANGE = "QQ+, AKs"  # the range in the hand-vs-range questions
 BOARD_TEMPLATES = (0, 1, 2, 3, 5, 6, 7)  # templates that need a board
 PREFLOP_TEMPLATES = (8, 9)  # templates that need none
 
@@ -395,31 +405,50 @@ def _decision_items(pool: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _equity_items(rng: random.Random, pool: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Equity what-ifs. Every hand is two cards; a few are a range or a three-way spot."""
     items = []
     for n in range(1, CATEGORY_COUNTS["equity_whatif"] + 1):
         hand = pool[(n * 7) % len(pool)]
         used = {*hand["final"]["hole"], *hand["final"]["board"], *hand["hidden"]}
         free = [c for c in ALL_CARDS if c not in used]
-        if n % 4 == 0:
-            a, b = rng.sample(free, 2)
+        size = 3 + (n % 3)  # flop, turn or river board
+        street = STREETS[size]
+        if n % 8 == 0:  # three-way: three two-card hands
+            if n % 16 == 0:
+                c = rng.sample(free, 6)
+                board = ""
+                question = THREEWAY_PREFLOP[(n // 16) % len(THREEWAY_PREFLOP)].format(
+                    a=c[0] + c[1], b=c[2] + c[3], c=c[4] + c[5]
+                )
+            else:
+                c = rng.sample(free, 9)
+                board = "".join(c[6:9])
+                question = THREEWAY_TEMPLATES[(n // 8) % len(THREEWAY_TEMPLATES)].format(
+                    a=c[0] + c[1], b=c[2] + c[3], c=c[4] + c[5], board=board, street="flop"
+                )
+            players = [c[0] + c[1], c[2] + c[3], c[4] + c[5]]
+        elif n % 4 == 0:  # heads-up, no board
+            c = rng.sample(free, 4)
+            a, b = c[0] + c[1], c[2] + c[3]
+            board = ""
             template = EQUITY_TEMPLATES[PREFLOP_TEMPLATES[(n // 4) % len(PREFLOP_TEMPLATES)]]
-            question = template.format(a=a, b=b, board="", street="", range="")
-        elif n % 7 == 0:
-            size = 3 + (n % 3)
-            cards = rng.sample(free, size + 1)
-            board = "".join(cards[1:])
+            question = template.format(a=a, b=b, board=board, street="", range="")
+            players = [a, b]
+        elif n % 7 == 0:  # one two-card hand against a range
+            c = rng.sample(free, 2 + size)
+            a = c[0] + c[1]
+            board = "".join(c[2:])
             question = EQUITY_TEMPLATES[4].format(
-                a=cards[0], b="", board=board, street=STREETS[size], range="TT+, AKs"
+                a=a, b="", board=board, street=street, range=EQUITY_RANGE
             )
-        else:
-            size = 3 + (n % 3)
-            cards = rng.sample(free, size + 2)
-            a, b = cards[0], cards[1]
-            board = "".join(cards[2:])
+            players = [a, EQUITY_RANGE]
+        else:  # heads-up on a board
+            c = rng.sample(free, 4 + size)
+            a, b = c[0] + c[1], c[2] + c[3]
+            board = "".join(c[4:])
             template = EQUITY_TEMPLATES[BOARD_TEMPLATES[n % len(BOARD_TEMPLATES)]]
-            question = template.format(
-                a=a, b=b, board=board, street=STREETS[size], range="TT+, AKs"
-            )
+            question = template.format(a=a, b=b, board=board, street=street, range="")
+            players = [a, b]
         items.append(
             _item(
                 "equity_whatif",
@@ -428,6 +457,7 @@ def _equity_items(rng: random.Random, pool: list[dict[str, Any]]) -> list[dict[s
                 hand,
                 expected_tools=["equity"],
                 expect_refusal=False,
+                equity_spec={"players": players, "board": board},
             )
         )
     return items

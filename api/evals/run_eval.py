@@ -106,7 +106,9 @@ def _usd(value: float | None) -> str:
 
 def print_table(summary: dict[str, Any], labels: list[dict[str, Any]]) -> None:
     header = summary["header"]
-    print(f"coach {header['coach_version']}  prompt {header['prompt_hash']}")
+    v = header["coach_version"]
+    dirty = " (uncommitted coach changes)" if v["coach_dirty"] else ""
+    print(f"coach {v['git_head']}{dirty}  prompt {header['prompt_hash']}")
     cols = ("config", "n", "exact", "covers", "halluc", "ans w/ unv", "refused", "leak",
             "judge", "p50 ms", "$/100 (peak)")  # fmt: skip
     rows = []
@@ -150,6 +152,8 @@ def replay(path: Path, summary_path: Path | None, labels: list[dict[str, Any]]) 
     summary = summarize(header, records)
     out = summary_path or path.with_name(path.stem + ".summary.json")
     write_json(out, summary)
+    if header.get("args", {}).get("client") == "scripted":
+        print("scripted fake client: this is an offline check, not a model's results")
     print_table(summary, labels)
     print(f"summary: {out}")
     return 0
