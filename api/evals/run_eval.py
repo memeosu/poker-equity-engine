@@ -74,7 +74,7 @@ def parse_efforts(value: str) -> list[str]:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Run or replay the coach eval.")
     p.add_argument("--models", default=DEFAULT_MODELS, help="comma list of model names")
-    p.add_argument("--thinking", default="on,off", type=parse_thinking, help="on, off or both")
+    p.add_argument("--thinking", default="on,off", type=parse_thinking, help="on, off or on,off")
     p.add_argument("--effort", default="low,high", type=parse_efforts, help="low, high, max")
     p.add_argument("--categories", default=None, type=_csv, help="comma list; default all")
     p.add_argument("--limit", type=int, default=0, help="items to run; 0 means all")
