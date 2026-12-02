@@ -56,8 +56,15 @@ def _config_text(cfg: dict[str, Any]) -> str:
     return f"thinking on, effort {c['effort']}"
 
 
+def _per_100(cfg: dict[str, Any], part: str) -> float | None:
+    cost, n = cfg["cost_usd_peak"].get(part), cfg.get("results") or 0
+    return None if cost is None or not n else cost / n * 100
+
+
 def build_document(
-    summaries: list[tuple[str, dict[str, Any]]], labels: list[dict[str, Any]]
+    summaries: list[tuple[str, dict[str, Any]]],
+    labels: list[dict[str, Any]],
+    notes: str | None = None,
 ) -> str:
     first = summaries[0][1]["header"]
     env = first["environment"]
@@ -288,7 +295,8 @@ def build_document(
             _num(cfg["latency_ms"]["p95"], 0),
             _pct(cfg["tokens"]["cache_hit_share"]),
             str(cfg["tokens"]["output"]),
-            _usd(cfg["cost_usd_peak"]["per_100_questions"]),
+            _usd(_per_100(cfg, "answers")),
+            _usd(_per_100(cfg, "judge")),
         ]
         for name, _, _, cfg in runs
     ]
@@ -301,14 +309,16 @@ def build_document(
             "p95 ms",
             "cache-hit share of input",
             "output tokens",
-            "$ per 100 questions (peak)",
+            "coach $ per 100 questions (peak)",
+            "judge $ per 100 (peak)",
         ],
         rows,
     )
     lines += [
         "",
         "Latency is client-side wall clock per coach run, with tools. Output tokens are the "
-        "completion tokens the API reports, which include any reasoning tokens.",
+        "completion tokens the API reports, which include any reasoning tokens. The coach "
+        "column is what running the coach costs; the judge column is the eval's own cost.",
         "",
         "## Notes",
         "",
@@ -318,7 +328,13 @@ def build_document(
         "in every run header.",
         "",
     ]
-    return "\n".join(lines)
+    text = "\n".join(lines)
+    if notes:
+        # Interpretation written by a person, kept apart from the generated tables.
+        first_section = text.index("\n## ")
+        block = "\n## Findings (written by hand, not generated)\n\n" + notes.strip() + "\n"
+        text = text[:first_section] + "\n" + block + text[first_section:]
+    return text
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -326,10 +342,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("summaries", nargs="+", type=Path)
     parser.add_argument("--labels", type=Path, default=LABELS)
     parser.add_argument("--out", type=Path, default=DOC)
+    parser.add_argument("--notes", type=Path, help="Markdown file with hand-written findings")
     args = parser.parse_args(argv)
     summaries = [(p.name, json.loads(p.read_text(encoding="utf-8"))) for p in args.summaries]
     labels = metrics.load_labels(args.labels)
-    text = build_document(summaries, labels)
+    notes = args.notes.read_text(encoding="utf-8") if args.notes else None
+    text = build_document(summaries, labels, notes)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8")
     print(f"wrote {args.out}")

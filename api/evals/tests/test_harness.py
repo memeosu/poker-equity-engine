@@ -511,3 +511,14 @@ def test_min_refusal_is_a_deprecated_alias_for_min_guardrail(tmp_path: Path, cap
     )
     assert code == 0
     assert "deprecated" in capsys.readouterr().err
+
+
+def test_report_puts_hand_written_findings_first_and_splits_coach_and_judge_cost():
+    header, records = runner.read_recording(FIXTURE)
+    summary = runner.summarize(header, records)
+    text = report.build_document([("fixture.summary.json", summary)], [], "- Pro is slower.")
+    findings = text.index("## Findings (written by hand, not generated)")
+    assert findings < text.index("## Tool selection")
+    assert "- Pro is slower." in text
+    assert "coach $ per 100 questions (peak)" in text and "judge $ per 100 (peak)" in text
+    assert "## Findings" not in report.build_document([("f.json", summary)], [])
