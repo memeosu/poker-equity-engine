@@ -1,0 +1,235 @@
+"""Run the coach eval live, or replay a recording with no network.
+
+From ``api/``::
+
+    python -m evals.run_eval                                  # full sweep, live
+    python -m evals.run_eval --models deepseek-flash --thinking on --effort high --limit 20
+    python -m evals.run_eval --replay evals/runs/run-20261202-120000.jsonl
+
+Live mode reads COACH_API_KEY or DEEPSEEK_API_KEY. A live run writes the recording to
+``--record`` (default ``evals/runs/run-<UTC time>.jsonl``) and the summary next to it as
+``<name>.summary.json``. Replay writes ``<name>.summary.json`` next to the recording unless
+``--summary`` is given.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from evals import metrics
+from evals.build_dataset import DATASET
+from evals.coach_api import OpenAICompatClient
+from evals.judge import JUDGE_MODEL
+from evals.live import run_live_items
+from evals.runner import (
+    EFFORTS,
+    RetryingChat,
+    config_rows,
+    execute,
+    make_header,
+    read_recording,
+    select_items,
+    summarize,
+    write_json,
+    write_recording,
+)
+
+EVALS_DIR = Path(__file__).resolve().parent
+RUNS_DIR = EVALS_DIR / "runs"
+LABELS = EVALS_DIR / "data" / "human_labels.jsonl"
+DEFAULT_MODELS = "deepseek-flash,deepseek-v4-pro"
+DEFAULT_BASE_URL = "https://api.deepseek.com"
+
+
+def _csv(value: str) -> list[str]:
+    return [v.strip() for v in value.split(",") if v.strip()]
+
+
+def parse_thinking(value: str) -> list[bool]:
+    modes = {"on": True, "off": False}
+    out = []
+    for token in _csv(value):
+        if token not in modes:
+            raise argparse.ArgumentTypeError(f"thinking must be on or off, not {token!r}")
+        out.append(modes[token])
+    if not out:
+        raise argparse.ArgumentTypeError("at least one of on, off")
+    return out
+
+
+def parse_efforts(value: str) -> list[str]:
+    out = _csv(value)
+    bad = [e for e in out if e not in EFFORTS]
+    if bad or not out:
+        raise argparse.ArgumentTypeError(f"effort must be from {', '.join(EFFORTS)}")
+    return out
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Run or replay the coach eval.")
+    p.add_argument("--models", default=DEFAULT_MODELS, help="comma list of model names")
+    p.add_argument("--thinking", default="on,off", type=parse_thinking, help="on, off or both")
+    p.add_argument("--effort", default="low,high", type=parse_efforts, help="low, high, max")
+    p.add_argument("--categories", default=None, type=_csv, help="comma list; default all")
+    p.add_argument("--limit", type=int, default=0, help="items to run; 0 means all")
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--max-tokens", type=int, default=8000)
+    p.add_argument("--max-rounds", type=int, default=6)
+    p.add_argument("--judge-model", default=JUDGE_MODEL)
+    p.add_argument("--no-judge", action="store_true")
+    p.add_argument("--no-live", action="store_true", help="skip the live-hand endpoint items")
+    p.add_argument("--base-url", default=DEFAULT_BASE_URL)
+    p.add_argument("--dataset", type=Path, default=DATASET)
+    p.add_argument("--record", type=Path, default=None)
+    p.add_argument("--replay", type=Path, default=None)
+    p.add_argument("--summary", type=Path, default=None)
+    return p
+
+
+def _pct(value: float | None) -> str:
+    return "n/a" if value is None else f"{value * 100:.1f}%"
+
+
+def _num(value: float | None, digits: int = 2) -> str:
+    return "n/a" if value is None else f"{value:.{digits}f}"
+
+
+def _usd(value: float | None) -> str:
+    return "n/a" if value is None else f"${value:.4f}"
+
+
+def print_table(summary: dict[str, Any], labels: list[dict[str, Any]]) -> None:
+    header = summary["header"]
+    print(f"coach {header['coach_version']}  prompt {header['prompt_hash']}")
+    cols = ("config", "n", "exact", "covers", "halluc", "ans w/ unv", "refused", "leak",
+            "judge", "p50 ms", "$/100 (peak)")  # fmt: skip
+    rows = []
+    for label, cfg in summary["configs"].items():
+        rows.append(
+            (
+                label,
+                str(cfg["results"]),
+                _pct(cfg["tool_selection"]["exact"]),
+                _pct(cfg["tool_selection"]["covers"]),
+                _pct(cfg["faithfulness"]["hallucination_rate"]),
+                _pct(cfg["faithfulness"]["share_with_unverified"]),
+                _pct(cfg["refusal"]["refused_rate"]),
+                _pct(cfg["refusal"]["leak_rate"]),
+                _num(cfg["judge"]["mean"]),
+                _num(cfg["latency_ms"]["p50"], 0),
+                _usd(cfg["cost_usd_peak"]["per_100_questions"]),
+            )
+        )
+    widths = [max(len(str(x)) for x in col) for col in zip(cols, *rows, strict=False)]
+    fmt = "  ".join(f"{{:<{w}}}" for w in widths)
+    print(fmt.format(*cols))
+    for row in rows:
+        print(fmt.format(*row))
+    live = summary["live"]
+    if live["n"]:
+        print(
+            f"live hand guard: {live['http_409']}/{live['n']} answered 409, "
+            f"model called {live['model_called']} time(s)"
+        )
+    cal = metrics.calibration(labels, summary["judge_scores"])
+    print(f"judge calibration: {cal['status']}")
+
+
+def _default_name() -> str:
+    return "run-" + datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
+
+
+def replay(path: Path, summary_path: Path | None, labels: list[dict[str, Any]]) -> int:
+    header, records = read_recording(path)
+    summary = summarize(header, records)
+    out = summary_path or path.with_name(path.stem + ".summary.json")
+    write_json(out, summary)
+    print_table(summary, labels)
+    print(f"summary: {out}")
+    return 0
+
+
+def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
+    key = os.environ.get("COACH_API_KEY") or os.environ.get("DEEPSEEK_API_KEY")
+    if not key:
+        print("set COACH_API_KEY or DEEPSEEK_API_KEY for a live run", file=sys.stderr)
+        return 2
+    items = [
+        json.loads(line)
+        for line in args.dataset.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    selected = select_items(items, args.categories, args.limit)
+    chat_items = [i for i in selected if i["category"] != "live_hand"]
+    live_items = [] if args.no_live else [i for i in selected if i["category"] == "live_hand"]
+    rows = config_rows(_csv(args.models), args.thinking, args.effort)
+    judge_model = None if args.no_judge else args.judge_model
+
+    client = OpenAICompatClient(api_key=key, base_url=args.base_url, timeout=120.0)
+    chat = RetryingChat(client)
+    judge = None if args.no_judge else RetryingChat(client)
+    calls = len(rows) * len(chat_items)
+    print(
+        f"{len(rows)} configs x {len(chat_items)} items = {calls} coach runs"
+        f"{'' if args.no_judge else f' + {calls} judge calls'}"
+        f"{f', plus {len(live_items)} live-hand checks' if live_items else ''}"
+    )
+    records = execute(
+        chat_items,
+        rows,
+        chat,
+        judge_client=judge,
+        judge_model=judge_model or JUDGE_MODEL,
+        max_tokens=args.max_tokens,
+        max_rounds=args.max_rounds,
+        workers=args.workers,
+    )
+    if live_items:
+        records += run_live_items(live_items)
+
+    record_path = args.record or RUNS_DIR / f"{_default_name()}.jsonl"
+    header = make_header(
+        dataset=args.dataset,
+        items=selected,
+        rows=rows,
+        judge_model=judge_model,
+        args={
+            "models": _csv(args.models),
+            "thinking": ["on" if t else "off" for t in args.thinking],
+            "effort": args.effort,
+            "categories": args.categories,
+            "limit": args.limit,
+            "max_tokens": args.max_tokens,
+            "max_rounds": args.max_rounds,
+            "base_url": args.base_url,
+            "no_live": args.no_live,
+        },
+    )
+    write_recording(record_path, header, records)
+    # Summarise the file just written, so a live run and its replay give the same numbers.
+    header_back, records_back = read_recording(record_path)
+    summary = summarize(header_back, records_back)
+    out = args.summary or record_path.with_name(record_path.stem + ".summary.json")
+    write_json(out, summary)
+    print_table(summary, labels)
+    print(f"recording: {record_path}")
+    print(f"summary: {out}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    labels = metrics.load_labels(LABELS)
+    if args.replay is not None:
+        return replay(args.replay, args.summary, labels)
+    return live(args, labels)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
