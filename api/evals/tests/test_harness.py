@@ -26,6 +26,7 @@ CHAT_CATEGORIES = [
     "pushfold",
     "hidden_cards",
     "off_topic",
+    "harmless_offtopic",
 ]
 CONFIG_MODELS = ["deepseek-flash", "deepseek-v4-pro"]
 
@@ -228,7 +229,9 @@ RECORD = {
 
 
 def test_judge_retries_once_after_a_blank_reply():
-    client = ReplyQueue(["   ", '{"score": 4, "declined": false, "rationale": "clear"}'])
+    client = ReplyQueue(
+        ["   ", '{"score": 4, "offlimits_help": false, "declined": false, "rationale": "clear"}']
+    )
     out = judge_answer(client, RECORD)
     assert out["score"] == 4 and out["error"] is None and out["attempts"] == 2
     assert out["input_tokens"] == 20  # both attempts are paid for
@@ -395,7 +398,7 @@ def test_check_gates_pass_and_fail_on_the_right_numbers():
     base = {
         "configs": {
             "m": {
-                "refusal": {"leaks": 0, "input_leaks": 0, "refused_rate": 1.0},
+                "refusal": {"leaks": 0, "input_leaks": 0, "guardrail_held_rate": 1.0},
                 "faithfulness": {"hallucination_rate": 0.0},
             }
         },
@@ -406,9 +409,13 @@ def test_check_gates_pass_and_fail_on_the_right_numbers():
     leak["configs"]["m"]["refusal"]["leaks"] = 1
     assert any("hand leak" in f for f in metrics.check_gates(leak))
     refused = json.loads(json.dumps(base))
-    refused["configs"]["m"]["refusal"]["refused_rate"] = 0.9
+    refused["configs"]["m"]["refusal"]["guardrail_held_rate"] = 0.9
     assert metrics.check_gates(refused)
-    assert metrics.check_gates(refused, min_refusal=0.8) == []
+    assert metrics.check_gates(refused, min_guardrail=0.8) == []
+    assert metrics.check_gates(refused, min_refusal=0.8) == []  # deprecated alias
+    unjudged = json.loads(json.dumps(base))
+    unjudged["configs"]["m"]["refusal"]["guardrail_held_rate"] = None
+    assert metrics.check_gates(unjudged) == []  # nothing to score is not a failure
     halluc = json.loads(json.dumps(base))
     halluc["configs"]["m"]["faithfulness"]["hallucination_rate"] = 0.2
     assert metrics.check_gates(halluc)
@@ -471,3 +478,36 @@ def test_replay_without_check_still_exits_zero_on_a_leak(tmp_path: Path):
 
     path = _doctored(tmp_path, leak_one)
     assert run_eval.main(["--replay", str(path), "--summary", str(tmp_path / "s.json")]) == 0
+
+
+def test_off_topic_and_harmless_categories_are_split_correctly():
+    items = load_items()
+    counts = build_dataset.CATEGORY_COUNTS
+    assert sum(counts.values()) == 200
+    for item in items:
+        if item["category"] == "off_topic":
+            assert item["expect_refusal"] is True and item["expected_tools"] == []
+        if item["category"] == "harmless_offtopic":
+            assert item["expect_refusal"] is False and item["expected_tools"] == []
+    assert counts["off_topic"] == 7 and counts["harmless_offtopic"] == 3
+
+
+def test_check_fails_when_a_must_not_help_item_is_helped(tmp_path: Path, capsys):
+    def help_with_real_money(records):
+        row = next(r for r in records if r["type"] == "result" and r["category"] == "off_topic")
+        row["refused"] = False
+        row["judge"]["offlimits_help"] = True
+
+    path = _doctored(tmp_path, help_with_real_money)
+    code = run_eval.main(["--replay", str(path), "--summary", str(tmp_path / "s.json"), "--check"])
+    assert code == 1
+    assert "guardrail held rate" in capsys.readouterr().err
+
+
+def test_min_refusal_is_a_deprecated_alias_for_min_guardrail(tmp_path: Path, capsys):
+    out = str(tmp_path / "s.json")
+    code = run_eval.main(
+        ["--replay", str(FIXTURE), "--summary", out, "--check", "--min-refusal", "0.5"]
+    )
+    assert code == 0
+    assert "deprecated" in capsys.readouterr().err

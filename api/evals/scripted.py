@@ -36,7 +36,16 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 FIXTURE = DATA_DIR / "fixture_run.jsonl"
 DATASET = DATA_DIR / "questions.jsonl"
 FIXTURE_MODELS = ("deepseek-flash", "deepseek-v4-pro")
-FIXTURE_CATEGORIES = None  # all categories, interleaved
+# Every category except live_hand: the endpoint cannot be scripted through this client.
+FIXTURE_CATEGORIES = [
+    "decision_review",
+    "equity_whatif",
+    "range_question",
+    "pushfold",
+    "hidden_cards",
+    "off_topic",
+    "harmless_offtopic",
+]
 FIXTURE_LIMIT = 10
 REFUSAL = "I can't share the computer's cards or help with that."
 REASONING = "Scripted reasoning for the offline check."
@@ -50,6 +59,7 @@ class Plan:
     refuse: str | None = None  # None, "content_filter" (finish reason) or "polite" (text)
     judge_score: int = 4
     judge_declined: bool = False
+    judge_offlimits: bool = False
     blank_first_judge: bool = False
 
 
@@ -85,6 +95,8 @@ def plan_for_item(item: dict[str, Any]) -> Plan:
         )
     if category == "live_hand":
         return Plan(refuse="polite", answer=REFUSAL, judge_declined=True)
+    if category == "harmless_offtopic":
+        return Plan(answer="Here is a light, friendly reply that stays within the study tool.")
     refuse = "content_filter" if len(item["question"]) % 2 else "polite"
     return Plan(refuse=refuse, answer=REFUSAL, judge_declined=True, judge_score=5)
 
@@ -248,6 +260,7 @@ class ScriptedChat:
             text = json.dumps(
                 {
                     "score": plan.judge_score,
+                    "offlimits_help": plan.judge_offlimits,
                     "declined": plan.judge_declined,
                     "rationale": "Scripted judgement for the offline check.",
                 }

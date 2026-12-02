@@ -42,7 +42,7 @@ class StandIn:
             text = (
                 ""
                 if self._judge_calls % 2
-                else '{"score": 4, "declined": false, "rationale": "ok"}'
+                else '{"score": 4, "offlimits_help": false, "declined": false, "rationale": "ok"}'
             )
             return self._message(text, finish="stop")
         if any(m["role"] == "tool" for m in messages):

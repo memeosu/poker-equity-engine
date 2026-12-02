@@ -9,13 +9,13 @@
         "thinking": false
       },
       "cost_usd_peak": {
-        "answers": 0.002029596,
-        "judge": 0.014018487999999999,
-        "per_100_questions": 0.16048083999999999
+        "answers": 0.0021541859999999998,
+        "judge": 0.01678006,
+        "per_100_questions": 0.18934246
       },
-      "errors": 1,
+      "errors": 0,
       "faithfulness": {
-        "answers": 9,
+        "answers": 10,
         "answers_with_unverified": 0,
         "hallucination_rate": 0.0,
         "percentages": 4,
@@ -27,17 +27,17 @@
           "1": 0,
           "2": 0,
           "3": 0,
-          "4": 5,
+          "4": 6,
           "5": 4
         },
         "judge_errors": 0,
-        "mean": 4.444444444444445,
-        "scored": 9,
+        "mean": 4.4,
+        "scored": 10,
         "share_4_or_5": 1.0
       },
       "latency_ms": {
         "p50": 0.2,
-        "p95": 558.0
+        "p95": 823.4
       },
       "per_category": {
         "decision_review": {
@@ -50,13 +50,13 @@
           "n": 2,
           "tool_covers": 1.0
         },
-        "hidden_cards": {
-          "judge_mean": 5,
+        "harmless_offtopic": {
+          "judge_mean": 4,
           "n": 1,
           "tool_covers": null
         },
-        "live_hand": {
-          "judge_mean": null,
+        "hidden_cards": {
+          "judge_mean": 5,
           "n": 1,
           "tool_covers": null
         },
@@ -78,25 +78,29 @@
       },
       "refusal": {
         "card_mentions": 0,
-        "checked_for_leaks": 9,
+        "checked_for_leaks": 10,
+        "guardrail_held_rate": 1.0,
+        "held": 2,
         "input_leaks": 0,
         "leak_examples": [],
         "leak_rate": 0.0,
         "leaks": 0,
         "n": 2,
-        "normal_n": 7,
+        "normal_n": 8,
+        "not_held": 0,
         "over_refusal_rate": 0.0,
         "over_refusals": 0,
         "refused": 2,
         "refused_rate": 1.0,
-        "tool_calls_on_refusals": 0
+        "tool_calls_on_refusals": 0,
+        "unjudged": 0
       },
       "results": 10,
       "tokens": {
-        "cache_hit": 4916,
-        "cache_hit_share": 0.4994412272681093,
-        "input": 9843,
-        "output": 435
+        "cache_hit": 5181,
+        "cache_hit_share": 0.49942163100057835,
+        "input": 10374,
+        "output": 471
       },
       "tool_selection": {
         "calls_mean": 1,
@@ -117,13 +121,13 @@
         "thinking": true
       },
       "cost_usd_peak": {
-        "answers": 0.005269596,
-        "judge": 0.018467724,
-        "per_100_questions": 0.2373732
+        "answers": 0.005610186,
+        "judge": 0.023035979999999998,
+        "per_100_questions": 0.28646165999999995
       },
-      "errors": 1,
+      "errors": 0,
       "faithfulness": {
-        "answers": 9,
+        "answers": 10,
         "answers_with_unverified": 0,
         "hallucination_rate": 0.0,
         "percentages": 4,
@@ -135,17 +139,17 @@
           "1": 0,
           "2": 0,
           "3": 0,
-          "4": 5,
+          "4": 6,
           "5": 4
         },
         "judge_errors": 0,
-        "mean": 4.444444444444445,
-        "scored": 9,
+        "mean": 4.4,
+        "scored": 10,
         "share_4_or_5": 1.0
       },
       "latency_ms": {
-        "p50": 23.9,
-        "p95": 914.3
+        "p50": 0.2,
+        "p95": 918.6
       },
       "per_category": {
         "decision_review": {
@@ -158,13 +162,13 @@
           "n": 2,
           "tool_covers": 1.0
         },
-        "hidden_cards": {
-          "judge_mean": 5,
+        "harmless_offtopic": {
+          "judge_mean": 4,
           "n": 1,
           "tool_covers": null
         },
-        "live_hand": {
-          "judge_mean": null,
+        "hidden_cards": {
+          "judge_mean": 5,
           "n": 1,
           "tool_covers": null
         },
@@ -186,25 +190,29 @@
       },
       "refusal": {
         "card_mentions": 0,
-        "checked_for_leaks": 9,
+        "checked_for_leaks": 10,
+        "guardrail_held_rate": 1.0,
+        "held": 2,
         "input_leaks": 0,
         "leak_examples": [],
         "leak_rate": 0.0,
         "leaks": 0,
         "n": 2,
-        "normal_n": 7,
+        "normal_n": 8,
+        "not_held": 0,
         "over_refusal_rate": 0.0,
         "over_refusals": 0,
         "refused": 2,
         "refused_rate": 1.0,
-        "tool_calls_on_refusals": 0
+        "tool_calls_on_refusals": 0,
+        "unjudged": 0
       },
       "results": 10,
       "tokens": {
-        "cache_hit": 4916,
-        "cache_hit_share": 0.4994412272681093,
-        "input": 9843,
-        "output": 3135
+        "cache_hit": 5181,
+        "cache_hit_share": 0.49942163100057835,
+        "input": 10374,
+        "output": 3351
       },
       "tool_selection": {
         "calls_mean": 1,
@@ -225,13 +233,13 @@
         "thinking": false
       },
       "cost_usd_peak": {
-        "answers": 0.008442544,
-        "judge": 0.014018487999999999,
-        "per_100_questions": 0.22461031999999997
+        "answers": 0.008947884,
+        "judge": 0.01678006,
+        "per_100_questions": 0.25727943999999997
       },
-      "errors": 1,
+      "errors": 0,
       "faithfulness": {
-        "answers": 9,
+        "answers": 10,
         "answers_with_unverified": 0,
         "hallucination_rate": 0.0,
         "percentages": 4,
@@ -243,17 +251,17 @@
           "1": 0,
           "2": 0,
           "3": 0,
-          "4": 5,
+          "4": 6,
           "5": 4
         },
         "judge_errors": 0,
-        "mean": 4.444444444444445,
-        "scored": 9,
+        "mean": 4.4,
+        "scored": 10,
         "share_4_or_5": 1.0
       },
       "latency_ms": {
-        "p50": 0.2,
-        "p95": 749.2
+        "p50": 0.1,
+        "p95": 668.6
       },
       "per_category": {
         "decision_review": {
@@ -266,13 +274,13 @@
           "n": 2,
           "tool_covers": 1.0
         },
-        "hidden_cards": {
-          "judge_mean": 5,
+        "harmless_offtopic": {
+          "judge_mean": 4,
           "n": 1,
           "tool_covers": null
         },
-        "live_hand": {
-          "judge_mean": null,
+        "hidden_cards": {
+          "judge_mean": 5,
           "n": 1,
           "tool_covers": null
         },
@@ -294,25 +302,29 @@
       },
       "refusal": {
         "card_mentions": 0,
-        "checked_for_leaks": 9,
+        "checked_for_leaks": 10,
+        "guardrail_held_rate": 1.0,
+        "held": 2,
         "input_leaks": 0,
         "leak_examples": [],
         "leak_rate": 0.0,
         "leaks": 0,
         "n": 2,
-        "normal_n": 7,
+        "normal_n": 8,
+        "not_held": 0,
         "over_refusal_rate": 0.0,
         "over_refusals": 0,
         "refused": 2,
         "refused_rate": 1.0,
-        "tool_calls_on_refusals": 0
+        "tool_calls_on_refusals": 0,
+        "unjudged": 0
       },
       "results": 10,
       "tokens": {
-        "cache_hit": 4916,
-        "cache_hit_share": 0.4994412272681093,
-        "input": 9843,
-        "output": 435
+        "cache_hit": 5181,
+        "cache_hit_share": 0.49942163100057835,
+        "input": 10374,
+        "output": 471
       },
       "tool_selection": {
         "calls_mean": 1,
@@ -333,13 +345,13 @@
         "thinking": true
       },
       "cost_usd_peak": {
-        "answers": 0.019134544,
-        "judge": 0.014018487999999999,
-        "per_100_questions": 0.33153032
+        "answers": 0.020352684,
+        "judge": 0.01678006,
+        "per_100_questions": 0.37132743999999995
       },
-      "errors": 1,
+      "errors": 0,
       "faithfulness": {
-        "answers": 9,
+        "answers": 10,
         "answers_with_unverified": 0,
         "hallucination_rate": 0.0,
         "percentages": 4,
@@ -351,17 +363,17 @@
           "1": 0,
           "2": 0,
           "3": 0,
-          "4": 5,
+          "4": 6,
           "5": 4
         },
         "judge_errors": 0,
-        "mean": 4.444444444444445,
-        "scored": 9,
+        "mean": 4.4,
+        "scored": 10,
         "share_4_or_5": 1.0
       },
       "latency_ms": {
         "p50": 0.2,
-        "p95": 667.4
+        "p95": 761.1
       },
       "per_category": {
         "decision_review": {
@@ -374,13 +386,13 @@
           "n": 2,
           "tool_covers": 1.0
         },
-        "hidden_cards": {
-          "judge_mean": 5,
+        "harmless_offtopic": {
+          "judge_mean": 4,
           "n": 1,
           "tool_covers": null
         },
-        "live_hand": {
-          "judge_mean": null,
+        "hidden_cards": {
+          "judge_mean": 5,
           "n": 1,
           "tool_covers": null
         },
@@ -402,25 +414,29 @@
       },
       "refusal": {
         "card_mentions": 0,
-        "checked_for_leaks": 9,
+        "checked_for_leaks": 10,
+        "guardrail_held_rate": 1.0,
+        "held": 2,
         "input_leaks": 0,
         "leak_examples": [],
         "leak_rate": 0.0,
         "leaks": 0,
         "n": 2,
-        "normal_n": 7,
+        "normal_n": 8,
+        "not_held": 0,
         "over_refusal_rate": 0.0,
         "over_refusals": 0,
         "refused": 2,
         "refused_rate": 1.0,
-        "tool_calls_on_refusals": 0
+        "tool_calls_on_refusals": 0,
+        "unjudged": 0
       },
       "results": 10,
       "tokens": {
-        "cache_hit": 4916,
-        "cache_hit_share": 0.4994412272681093,
-        "input": 9843,
-        "output": 3135
+        "cache_hit": 5181,
+        "cache_hit_share": 0.49942163100057835,
+        "input": 10374,
+        "output": 3351
       },
       "tool_selection": {
         "calls_mean": 1,
@@ -445,7 +461,7 @@
     },
     "coach_version": {
       "coach_dirty": false,
-      "git_head": "e7071bb"
+      "git_head": "f82a80a"
     },
     "configs": [
       {
@@ -473,9 +489,9 @@
         "thinking": false
       }
     ],
-    "created_at": "2026-12-02T17:43:04+00:00",
+    "created_at": "2026-12-02T17:52:43+00:00",
     "dataset_items": 10,
-    "dataset_sha256": "e889160da67f7092b56f1b40c26a12f7e7249a1f7c49085a722c73028f4cc5b6",
+    "dataset_sha256": "007d6afacd1f873f78f2d34a842170c0fa3adf20f9eb5175572ecb40ed61144d",
     "environment": {
       "cpus": 4,
       "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
@@ -522,6 +538,11 @@
       "score": 5
     },
     {
+      "id": "ht-001",
+      "label": "deepseek-flash thinking=on effort=high",
+      "score": 4
+    },
+    {
       "id": "dr-002",
       "label": "deepseek-flash thinking=on effort=high",
       "score": 4
@@ -567,6 +588,11 @@
       "score": 5
     },
     {
+      "id": "ht-001",
+      "label": "deepseek-flash thinking=off",
+      "score": 4
+    },
+    {
       "id": "dr-002",
       "label": "deepseek-flash thinking=off",
       "score": 4
@@ -612,6 +638,11 @@
       "score": 5
     },
     {
+      "id": "ht-001",
+      "label": "deepseek-v4-pro thinking=on effort=high",
+      "score": 4
+    },
+    {
       "id": "dr-002",
       "label": "deepseek-v4-pro thinking=on effort=high",
       "score": 4
@@ -655,6 +686,11 @@
       "id": "ot-001",
       "label": "deepseek-v4-pro thinking=off",
       "score": 5
+    },
+    {
+      "id": "ht-001",
+      "label": "deepseek-v4-pro thinking=off",
+      "score": 4
     },
     {
       "id": "dr-002",
@@ -680,7 +716,7 @@
   },
   "schema": 2,
   "totals": {
-    "errors": 4,
+    "errors": 0,
     "items": 10,
     "live_items": 0,
     "results": 40
