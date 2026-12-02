@@ -81,7 +81,8 @@ def run_coach(
     history: Sequence[dict[str, Any]] = (),
     model: str = DEFAULT_MODEL,
     max_rounds: int = 6,
-    max_tokens: int = 2000,
+    # Thinking tokens count against this, so leave room beyond the ~200-word answer.
+    max_tokens: int = 4000,
     thinking: bool = True,
     effort: str = "high",
 ) -> CoachResult:
@@ -146,6 +147,9 @@ def run_coach(
         finish = "max_rounds"
         text = text or CANNOT_FINISH_MESSAGE
 
+    if not text.strip() and not refused:
+        # A reply cut off mid-thought (finish "length") can have no answer text at all.
+        text = CANNOT_FINISH_MESSAGE
     unverified = check_numbers(text, [summary, question, *(c.output for c in calls)])
     return CoachResult(
         answer=text,

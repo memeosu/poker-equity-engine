@@ -1,4 +1,4 @@
-"""The AI hand coach's HTTP endpoint: ask about one finished hand.
+"""The hand coach's HTTP endpoint: ask about one finished hand.
 
 The coach only sees the person's own view of the hand, with the computer's cards removed
 (see ``coach/context.py``). A hand still in progress is refused before any model call, so the
@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .coach.agent import run_coach
 from .coach.context import LiveHandError, build_context
 from .games import Db, Token, _load, _replay_for_review
+from .ratelimit import client_ip
 
 log = logging.getLogger("pokerapi")
 
@@ -60,7 +61,14 @@ router = APIRouter(tags=["coach"])
 @router.post(
     "/games/{game_id}/hands/{number}/coach",
     response_model=CoachResponse,
-    summary="Ask the AI hand coach about a finished hand",
+    summary="Ask the hand coach about a finished hand",
+    responses={
+        404: {"description": "game or hand not found, or the token is wrong"},
+        409: {"description": "the hand is still being played"},
+        429: {"description": "too many coach questions from this address; see Retry-After"},
+        502: {"description": "the model service failed"},
+        503: {"description": "the coach has no model key configured"},
+    },
 )
 def post_coach(
     game_id: str, number: int, req: CoachRequest, request: Request, token: Token, session: Db
@@ -78,6 +86,15 @@ def post_coach(
     client = request.app.state.coach_client
     if client is None:
         raise HTTPException(503, "the coach is not configured")
+    limiter = request.app.state.coach_limiter
+    if limiter.enabled:
+        ok, retry = limiter.allow(client_ip(request, settings.trust_proxy))
+        if not ok:
+            raise HTTPException(
+                429,
+                "too many coach questions, try again shortly",
+                headers={"Retry-After": str(max(1, int(retry + 0.999)))},
+            )
     try:
         result = run_coach(
             client,

@@ -21,7 +21,7 @@ from . import __version__, coach_routes, games, tables
 from .cache import Cache, make_cache, make_key
 from .coach.llm import OpenAICompatClient
 from .db import make_engine, upgrade
-from .ratelimit import TokenBucketLimiter
+from .ratelimit import TokenBucketLimiter, client_ip
 from .schemas import (
     MAX_ITER,
     CurvePoint,
@@ -177,6 +177,10 @@ def create_app(settings: Settings | None = None, cache: Cache | None = None) -> 
     app.state.cache = cache if cache is not None else make_cache(settings)
     app.state.limiter = TokenBucketLimiter(settings.rate_limit_per_min, settings.rate_limit_burst)
     # The coach needs a model key. Without one the endpoint answers 503 instead of failing later.
+    # Every coach question costs money, so it has its own, much smaller allowance per IP.
+    app.state.coach_limiter = TokenBucketLimiter(
+        settings.coach_rate_per_min, settings.coach_rate_burst
+    )
     app.state.coach_client = (
         OpenAICompatClient(api_key=settings.coach_api_key, base_url=settings.coach_base_url)
         if settings.coach_api_key
@@ -215,12 +219,7 @@ def create_app(settings: Settings | None = None, cache: Cache | None = None) -> 
     async def _rate_limit(request: Request, call_next):
         lim: TokenBucketLimiter = request.app.state.limiter
         if lim.enabled and request.method != "OPTIONS" and request.url.path not in _UNTIMED:
-            ip = request.client.host if request.client else "unknown"
-            if settings.trust_proxy:
-                fwd = request.headers.get("x-forwarded-for")
-                if fwd:
-                    ip = fwd.split(",")[0].strip()
-            ok, retry = lim.allow(ip)
+            ok, retry = lim.allow(client_ip(request, settings.trust_proxy))
             if not ok:
                 return JSONResponse(
                     {"detail": "rate limit exceeded"},

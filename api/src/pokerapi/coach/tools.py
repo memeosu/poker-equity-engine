@@ -124,7 +124,8 @@ def _check_arguments(schema: dict[str, Any], args: dict[str, Any]) -> None:
         else:  # pragma: no cover - the schemas above only use these three kinds
             ok = False
         if not ok:
-            wanted = "a list of strings" if kind == "array" else kind
+            wanted = {"string": "a string", "number": "a number", "array": "a list of strings"}
+            wanted = wanted[kind]
             raise ToolInputError(f"{key} must be {wanted}")
 
 
