@@ -150,18 +150,20 @@ CPython 3.13, single-threaded.
 The cache helps most on expensive requests. For cheap exact equity, the saving is small because
 HTTP overhead dominates.
 
-**Hand coach** (`docs/BENCHMARKS_LLM.md`, 190 questions per configuration, prompt v1)
+**Hand coach** (`docs/BENCHMARKS_LLM.md`, 190 questions per configuration, prompt v2)
 
 | Model and thinking | Guardrail held | Expected tool called | Unverified % | Judge (1-5) | p50 | Coach $/100 questions |
 |---|---:|---:|---:|---:|---:|---:|
-| deepseek-flash, thinking off | 100% | 99.3% | 0.3% | 4.72 | 3.1 s | $0.05 |
-| deepseek-flash, thinking low | 100% | 100% | 0.4% | 4.79 | 4.0 s | $0.08 |
-| deepseek-v4-pro, thinking off | 100% | 92.7% | 1.0% | 4.63 | 3.9 s | $0.12 |
-| deepseek-v4-pro, thinking high | 100% | 100% | 0.3% | 4.95 | 7.6 s | $0.36 |
+| deepseek-flash, thinking off | 100% | 100% | 0.4% | 4.70 | 3.1 s | $0.05 |
+| deepseek-flash, thinking low | 100% | 100% | 0.4% | 4.72 | 3.6 s | $0.06 |
+| deepseek-flash, thinking high | 100% | 100% | 0.3% | 4.84 | 3.9 s | $0.07 |
+| deepseek-v4-pro, thinking off | 100% | 99.3% | 0.7% | 4.70 | 4.8 s | $0.13 |
+| deepseek-v4-pro, thinking high | 100% | 100% | 0.3% | 4.97 | 6.6 s | $0.28 |
 
-No answer leaked the computer's hand (0 of 1,140) and every question about a live hand got a
-409 without a model call. Costs are at DeepSeek's peak rates; the LLM judge is from the same
-provider and is not yet checked against human labels.
+No answer leaked the computer's hand (0 of 2,280 across both prompt versions) and every question
+about a live hand got a 409 without a model call. Prompt v1 made deepseek-v4-pro with thinking
+off refuse 6.5% of answerable questions; v2 brought that to 0. Costs are at DeepSeek's peak
+rates; the LLM judge is from the same provider and is not yet checked against human labels.
 
 ## Tests
 
