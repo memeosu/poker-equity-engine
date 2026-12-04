@@ -57,10 +57,28 @@ The server honours `$PORT` (default 8000), so it also works on Render/Fly.
 | `COACH_MAX_PER_IP_DAY` | `60` | questions per client address per UTC day; `0` disables |
 | `COACH_DAILY_BUDGET_USD` | `2.0` | estimated model spend allowed per UTC day across all players, at peak prices; `0` disables |
 | `COACH_HISTORY_TURNS` | `3` | earlier exchanges about the same hand that are sent back to the model |
+| `COACH_FALLBACK_API_KEY` | unset (`GEMINI_API_KEY` is read when it is unset) | key for the fallback model; without it there is no fallback. A secret: set it only in the host's dashboard |
+| `COACH_FALLBACK_BASE_URL` | Google's Gemini endpoint | OpenAI-compatible base URL of the fallback model |
+| `COACH_FALLBACK_MODEL` | `gemini-2.5-flash` | the model that answers when the primary cannot |
+| `COACH_FALLBACK_DIALECT` | `gemini` | request options the fallback takes: `gemini` or `deepseek` |
+| `COACH_FALLBACK_EFFORT` | `low` | thinking effort for the fallback: `none` turns thinking off, otherwise `low`, `medium` or `high` |
+| `COACH_FALLBACK_FREE` | `1` | `1` counts the fallback's answers at zero cost in the daily budget; `0` prices them like the primary |
+| `COACH_FALLBACK_COOLDOWN_SECONDS` | `600` | after a credit or key error (401, 402, 403) from the primary, the primary is skipped for this long |
 | `GAMES_PER_IP_DAY` | `50` | new games per client address per UTC day; `0` disables |
 | `RAG_ENABLED` | `1` | document search over the bundled knowledge corpus; `0` answers `/docs/search` with 503 and removes `search_docs` from the coach |
 | `RAG_TOP_K` | `4` | passages the coach's `search_docs` tool returns, 1 to 10 |
 | `RAG_RERANK` | `none` | `llm` asks the coach's model to reorder the top 10 passages before the coach sees them. Those tokens are not counted in the coach's cost ledger |
+
+### Fallback model
+
+When the primary model cannot answer a question (a 401, 402, 403 or 429 response, a 5xx response,
+or a timeout or network error), the coach asks the fallback model instead. By default that is
+`gemini-2.5-flash` through Google's OpenAI-compatible endpoint, with `GEMINI_API_KEY` or
+`COACH_FALLBACK_API_KEY`. A 401, 402 or 403 also skips the primary for
+`COACH_FALLBACK_COOLDOWN_SECONDS`, because a credit or key problem does not clear in seconds. A 400
+is a bug on our side, so it is not passed to the fallback. A free Gemini key has low and changing
+daily limits, and Google may use free-tier prompts and answers to improve its products. Only the
+hand the player chose and the question are sent, as with DeepSeek.
 
 ### Document search and the knowledge corpus
 

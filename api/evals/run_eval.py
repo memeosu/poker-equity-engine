@@ -92,6 +92,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="do not offer the coach search_docs (no document search, no citations)",
     )
     p.add_argument("--base-url", default=DEFAULT_BASE_URL)
+    p.add_argument(
+        "--dialect",
+        default="deepseek",
+        choices=["deepseek", "gemini"],
+        help="request options the API takes: deepseek (default) or gemini",
+    )
+    p.add_argument(
+        "--api-key-env",
+        default=None,
+        metavar="NAME",
+        help="read the key from this environment variable (default COACH_API_KEY, then "
+        "DEEPSEEK_API_KEY)",
+    )
+    p.add_argument(
+        "--free",
+        action="store_true",
+        help="report a model with no price at cost 0, as a free tier; otherwise it has no cost",
+    )
     p.add_argument("--dataset", type=Path, default=DATASET)
     p.add_argument("--record", type=Path, default=None)
     p.add_argument("--replay", type=Path, default=None)
@@ -215,7 +233,7 @@ def gate(summary: dict[str, Any], args: argparse.Namespace) -> int:
 def replay(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
     path: Path = args.replay
     header, records = read_recording(path)
-    summary = summarize(header, records)
+    summary = summarize(header, records, free=args.free)
     out = args.summary or path.with_name(path.stem + ".summary.json")
     write_json(out, summary)
     if header.get("args", {}).get("client") == "scripted":
@@ -242,9 +260,14 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
             print(f"cannot resume from {args.resume}: {exc}", file=sys.stderr)
             return 2
         reuse = {(r["label"], r["id"]): r for r in prior_records if r.get("type") == "result"}
-    key = os.environ.get("COACH_API_KEY") or os.environ.get("DEEPSEEK_API_KEY")
+    if args.api_key_env:
+        key = os.environ.get(args.api_key_env)
+        missing = f"set {args.api_key_env} for a live run"
+    else:
+        key = os.environ.get("COACH_API_KEY") or os.environ.get("DEEPSEEK_API_KEY")
+        missing = "set COACH_API_KEY or DEEPSEEK_API_KEY for a live run"
     if not key:
-        print("set COACH_API_KEY or DEEPSEEK_API_KEY for a live run", file=sys.stderr)
+        print(missing, file=sys.stderr)
         return 2
     items = [
         json.loads(line)
@@ -256,7 +279,9 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
     live_items = [] if args.no_live else [i for i in selected if i["category"] == "live_hand"]
     rows = config_rows(_csv(args.models), args.thinking, args.effort)
 
-    client = OpenAICompatClient(api_key=key, base_url=args.base_url, timeout=120.0)
+    client = OpenAICompatClient(
+        api_key=key, base_url=args.base_url, timeout=120.0, dialect=args.dialect
+    )
     chat = RetryingChat(client)
     judge = None if args.no_judge else RetryingChat(client)
     retriever = Retriever.from_bundle() if rag else None
@@ -307,6 +332,7 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
             "max_tokens": args.max_tokens,
             "max_rounds": args.max_rounds,
             "base_url": args.base_url,
+            "dialect": args.dialect,
             "no_live": args.no_live,
         },
     )
@@ -320,7 +346,7 @@ def live(args: argparse.Namespace, labels: list[dict[str, Any]]) -> int:
     write_recording(record_path, header, records)
     # Summarise the file just written, so a live run and its replay give the same numbers.
     header_back, records_back = read_recording(record_path)
-    summary = summarize(header_back, records_back)
+    summary = summarize(header_back, records_back, free=args.free)
     out = args.summary or record_path.with_name(record_path.stem + ".summary.json")
     write_json(out, summary)
     print_table(summary, labels)

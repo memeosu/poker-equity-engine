@@ -21,6 +21,7 @@ from starlette.concurrency import run_in_threadpool
 from . import __version__, coach_routes, docs_routes, games, tables
 from .cache import Cache, make_cache, make_key
 from .coach.llm import OpenAICompatClient
+from .coach.providers import Provider, ProviderChain
 from .db import make_engine, upgrade
 from .rag.rerank import LLMReranker
 from .rag.search import PgVectorBackend, Retriever
@@ -209,6 +210,45 @@ def create_app(settings: Settings | None = None, cache: Cache | None = None) -> 
         OpenAICompatClient(api_key=settings.coach_api_key, base_url=settings.coach_base_url)
         if settings.coach_api_key
         else None
+    )
+    # The coach answers with the primary model, or with the fallback when the primary cannot.
+    fallback_client = (
+        OpenAICompatClient(
+            api_key=settings.coach_fallback_api_key,
+            base_url=settings.coach_fallback_base_url,
+            dialect=settings.coach_fallback_dialect,
+        )
+        if settings.coach_fallback_api_key
+        else None
+    )
+    app.state.coach_chain = ProviderChain(
+        primary=(
+            Provider(
+                "primary",
+                app.state.coach_client,
+                settings.coach_model,
+                settings.coach_thinking,
+                settings.coach_effort,
+                False,
+            )
+            if app.state.coach_client is not None
+            else None
+        ),
+        fallback=(
+            Provider(
+                "fallback",
+                fallback_client,
+                settings.coach_fallback_model,
+                settings.coach_fallback_effort != "none",
+                None
+                if settings.coach_fallback_effort == "none"
+                else settings.coach_fallback_effort,
+                settings.coach_fallback_free,
+            )
+            if fallback_client is not None
+            else None
+        ),
+        cooldown_seconds=settings.coach_fallback_cooldown_seconds,
     )
     # Questions answered at the same time. A question over the cap gets 503, not a queue.
     app.state.coach_slots = threading.BoundedSemaphore(settings.coach_max_concurrent)

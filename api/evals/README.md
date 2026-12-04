@@ -74,6 +74,14 @@ The full sweep is 6 configurations times 240 items, plus one judge call per answ
 citation judge call per citation. Start with
 `--limit` to see the cost. The run prints the number of calls before it starts.
 
+To evaluate the Gemini fallback, run the sweep against its endpoint with its own key:
+`python -m evals.run_eval --models gemini-2.5-flash --base-url https://generativelanguage.googleapis.com/v1beta/openai/ --dialect gemini --api-key-env GEMINI_API_KEY --no-judge --free`.
+`--dialect gemini` sends the request options Gemini takes, and `--api-key-env` names the variable
+that holds its key, so the DeepSeek key is not used. The default judge is a DeepSeek model, so
+pass `--no-judge` or a `--judge-model` that the Gemini endpoint serves. `--free` reports a model
+with no price at zero cost, since the free tier charges nothing; pass it again when replaying the
+recording.
+
 Each live run writes `runs/<name>.jsonl` (header plus one line per result) and
 `runs/<name>.summary.json`. Every row records its config (model, thinking, effort, prompt hash),
 token counts including cache hits, reasoning text, the tool calls, and the judge result.

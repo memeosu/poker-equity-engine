@@ -628,13 +628,15 @@ def load_resume(
 
 
 def _config_summary(
-    label: str, recs: list[dict[str, Any]], judge_model: str | None
+    label: str, recs: list[dict[str, Any]], judge_model: str | None, free: bool = False
 ) -> dict[str, Any]:
     first = recs[0]
     results = [r for r in recs if r.get("error") is None]
-    answer_cost = _sum_cost(results, first["model"])
+    answer_cost = _sum_cost(results, first["model"], free)
     judge_cost = (
-        _sum_cost([r["judge"] for r in recs if r.get("judge")], judge_model) if judge_model else 0.0
+        _sum_cost([r["judge"] for r in recs if r.get("judge")], judge_model, free)
+        if judge_model
+        else 0.0
     )
     total_cost = None if answer_cost is None or judge_cost is None else answer_cost + judge_cost
     categories = sorted({r["category"] for r in recs})
@@ -686,7 +688,11 @@ def _config_summary(
     }
 
 
-def _sum_cost(rows: Sequence[dict[str, Any]], model: str | None) -> float | None:
+def _sum_cost(
+    rows: Sequence[dict[str, Any]], model: str | None, free: bool = False
+) -> float | None:
+    """The cost of these rows at peak prices. A model with no price has no cost, unless ``free``
+    says it is a free tier, which then costs 0."""
     if not rows:
         return 0.0
     total = 0.0
@@ -698,12 +704,16 @@ def _sum_cost(rows: Sequence[dict[str, Any]], model: str | None) -> float | None
             output_tokens=row.get("output_tokens", 0),
         )
         if cost is None:
-            return None
+            if not free:
+                return None
+            cost = 0.0
         total += cost
     return total
 
 
-def summarize(header: dict[str, Any], records: Sequence[dict[str, Any]]) -> dict[str, Any]:
+def summarize(
+    header: dict[str, Any], records: Sequence[dict[str, Any]], *, free: bool = False
+) -> dict[str, Any]:
     results = [r for r in records if r.get("type") == "result"]
     labels: list[str] = []
     for r in results:
@@ -711,7 +721,9 @@ def summarize(header: dict[str, Any], records: Sequence[dict[str, Any]]) -> dict
             labels.append(r["label"])
     judge_model = header["judge"]["model"] if header.get("judge") else None
     configs = {
-        label: _config_summary(label, [r for r in results if r["label"] == label], judge_model)
+        label: _config_summary(
+            label, [r for r in results if r["label"] == label], judge_model, free
+        )
         for label in labels
     }
     live = [r for r in records if r.get("type") == "live"]
