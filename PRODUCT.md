@@ -53,7 +53,7 @@ from it rather than guessing. No real money ever touches it.
 
 ## Brand Commitments
 
-- Name in use: "Poker Odds Lab". Telegram bot `@memeosuPokerBot`, Mini App name "pokernight".
+- Name in use: "RoyAI Flush", written in card white with "AI" in card red (it reads as "Royal Flush", with AI for the hand coach). Formerly "Poker Odds Lab". Telegram bot `@memeosuPokerBot`, Mini App name "pokernight".
 - Play money only: chips cannot be bought, cashed out or exchanged, and the app must say so
   plainly. No real-money features, no gambling connections, no casino upsell language.
 - Look (owner's pin, 2026-12-04): clean, mature and premium, in the spirit of Offsuit and a

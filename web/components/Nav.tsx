@@ -22,7 +22,9 @@ export default function Nav() {
       <div className="inner">
         <Link href="/" className="brand">
           <BrandMark />
-          <span>Poker Odds Lab</span>
+          <span className="wordmark">
+            Roy<span className="ai">AI</span> Flush
+          </span>
         </Link>
         <div className="links">
           {LINKS.map(([href, label, also]) => (
