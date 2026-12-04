@@ -1,9 +1,7 @@
 "use client";
 import { PlayingCard } from "@/components/Card";
-import { ChipStack, SeatChip, initials, seatColour } from "@/components/chips/Chip";
+import { Amount, Avatar, initials, seatTint } from "@/components/table/Avatar";
 import type { TableView } from "@/lib/tables";
-
-const chips = (n: number) => n.toLocaleString("en-US");
 
 interface Props {
   view: TableView;
@@ -16,7 +14,7 @@ interface Props {
   pending?: boolean;
 }
 
-/** One seat: its chip, name, stack, bet, tags and cards (face down for others until shown). */
+/** One seat: avatar, name, stack, bet, tags and cards (face down for others until shown). */
 export default function TableSeat({ view, seat, isYou, secondsLeft, onRemove, pending }: Props) {
   const hand = view.hand;
   const seated = view.seats[seat];
@@ -26,7 +24,7 @@ export default function TableSeat({ view, seat, isYou, secondsLeft, onRemove, pe
   if (!name) {
     return (
       <section aria-label={`Seat ${seat + 1}, empty`} className="seat empty">
-        <span className="seatchip sm" data-c={seatColour(seat)} aria-hidden="true"><span className="face" /></span>
+        <span className="avatar md empty" aria-hidden="true" />
         <span>
           Empty seat
           <br />
@@ -44,7 +42,7 @@ export default function TableSeat({ view, seat, isYou, secondsLeft, onRemove, pe
   const bet = p?.committed ?? 0;
   const timer = acting && secondsLeft !== null && view.turn_seconds > 0 ? secondsLeft / view.turn_seconds : null;
   const classes = ["seat", isYou ? "mine" : "", acting ? "acting" : "", won ? "won" : "", live && p.folded ? "folded" : ""];
-  const cardSize = isYou ? "md" : "xs";
+  const cardSize = isYou ? "lg" : "xs";
 
   const tags = (
     <div className="tags">
@@ -74,12 +72,11 @@ export default function TableSeat({ view, seat, isYou, secondsLeft, onRemove, pe
 
   const who = (
     <div className="who">
-      <SeatChip colour={seatColour(seat)} label={initials(name)} timer={timer} size={isYou ? "lg" : "md"} />
+      <Avatar tint={seatTint(seat)} label={initials(name)} timer={timer} acting={acting} size={isYou ? "sm" : "md"} />
       <div>
         <span className="name">{isYou ? `You (${name})` : name}</span>
         <span className="stack">
-          <ChipStack amount={stack} size="sm" />
-          <span data-testid={`stack-${seat}`}>{chips(stack)}</span>
+          <Amount value={stack} testId={`stack-${seat}`} />
           <span className="sr-only"> chips</span>
         </span>
       </div>
@@ -102,8 +99,7 @@ export default function TableSeat({ view, seat, isYou, secondsLeft, onRemove, pe
       {tags}
       {bet > 0 && (
         <span className="bet">
-          <ChipStack amount={bet} size="sm" />
-          {chips(bet)}
+          <Amount value={bet} />
           <span className="sr-only"> bet</span>
         </span>
       )}

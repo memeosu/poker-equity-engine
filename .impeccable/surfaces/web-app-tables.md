@@ -13,21 +13,21 @@ Audience and job: 2 to 4 friends on phones, often in Telegram, at night; sit dow
 
 ## Direction contract
 
-THESIS: A home-game chip case, not a casino. Amounts are counted the way a kitchen-table game counts them: by chip colour. It refuses the green-felt oval with gold trim.
+THESIS: A quiet, premium room for a friends' game, not a casino. Clean, mature, native-feeling; it refuses felt, chrome, neon and chip art.
 
-OWN-WORLD: Deep vinyl navy ground with a slightly lighter table well; a brushed-aluminium rail (cool grey hairline with a light top edge) frames the table and the action tray. Five clay chip colours do real jobs: ivory (25), red (100), green (500), blue (1,000), black (5,000), each with white edge inlays. Each seat owns a chip colour. Barlow for interface text, Barlow Condensed for stacks, pot and headings. Ivory chip is the primary action fill.
+OWN-WORLD: Near-black ground with grouped surfaces a step lighter per level, no borders. Players are soft tinted avatars with initials; cards are crisp white with a large suit; the pot is a large light number. One violet marks what is live (timer ring, your turn, the selected amount, focus). Primary action is a white pill. System font (SF Pro on Apple, Inter elsewhere).
 
-STORY: A friend opens the invite, takes a seat, sees the table, knows when the pointing timer ring is on them, acts from the tray under their thumb, and reads the result as chips sliding to the winner.
+STORY: A friend opens the invite, takes a seat, sees the table, knows the turn is theirs when the violet ring circles their avatar, acts from the sheet under their thumb, and reads the result in the numbers that settle.
 
-FIRST VIEWPORT: Phone, upright. Thin top bar: table name, blinds, play-chip note. Table well with the aluminium rail: opponents' seat chips across the top, each with name, stack as chip edges plus the number, and a countdown ring on the actor. Centre: five board slots and the pot as a chip stack with its number. Bottom of the well: your seat with your two cards large. Under it, the action tray pinned to the bottom of the screen: Fold, Check or Call, Raise with quick amounts.
+FIRST VIEWPORT: Phone, upright. Translucent top bar. Table title and blinds. Opponent avatars across the top with name, stack and a draining violet ring on the actor. Centre: five board slots and the pot as a large light number. Bottom: your seat in a grouped panel with your two cards large. Under it, a translucent action sheet pinned to the bottom: Fold, Check or Call (white), quick amounts, Raise.
 
-FORM: Chip Case, my top-ranked grounded candidate (position 1 of 7), chosen by the user over the assigned Rulebook Diagram. seed:acb20d5817aa9147
+FORM: Night Session, pinned by the owner (clean, mature, premium, like Offsuit with some Apple UI); replaced Chip Case. Catalog roll seed:7b79b7f3350ef5c5 consulted; its consumer-app challenger lent one discipline: a single colour reserved for live, pressable state.
 
-SIGNATURE: chip-edge stacks. Every stack, bet and pot renders as columns of clay chip edges broken down by denomination, with the exact number beside it; the acting seat's chip carries a draining ring for the turn timer.
+SIGNATURE: amounts settle. Every stack, bet and pot is an exact tabular number that rises into place from a slight blur when it changes; the acting avatar carries a violet ring that drains with the turn timer.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Constraints
 - Keep every existing route, test id, accessible name and role used by the Playwright tests.
-- Numbers stay the source of truth: chip art is decoration beside an exact figure, hidden from screen readers.
+- Numbers stay the source of truth: amounts are exact figures, never drawings.
 - Play money only; no casino language.

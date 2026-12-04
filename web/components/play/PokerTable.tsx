@@ -1,6 +1,6 @@
 "use client";
 import { PlayingCard } from "@/components/Card";
-import { ChipStack, SeatChip } from "@/components/chips/Chip";
+import { Amount, Avatar } from "@/components/table/Avatar";
 import TableCenter from "@/components/table/TableCenter";
 import ActionBar from "@/components/play/ActionBar";
 import CoachPanel from "@/components/play/CoachPanel";
@@ -26,7 +26,7 @@ function Seat({ game, seat, cards }: { game: GameView; seat: number; cards: stri
   const won = !!game.result && (game.result.payouts[seat] ?? 0) > 0;
   const stack = game.stacks[seat] ?? 0;
   const bet = game.committed[seat] ?? 0;
-  const size = isYou ? "md" : "xs";
+  const size = isYou ? "lg" : "xs";
   const classes = ["seat", isYou ? "mine" : "", acting ? "acting" : "", won ? "won" : "", folded ? "folded" : ""];
 
   const cardRow = !folded && (
@@ -43,12 +43,11 @@ function Seat({ game, seat, cards }: { game: GameView; seat: number; cards: stri
   );
   const who = (
     <div className="who">
-      <SeatChip colour={isYou ? "red" : "black"} label={isYou ? "You" : "PC"} size={isYou ? "lg" : "md"} timer={null} />
+      <Avatar tint={isYou ? "rose" : "sand"} label={isYou ? "Y" : "PC"} acting={acting} size={isYou ? "sm" : "md"} />
       <div>
         <span className="name">{name}</span>
         <span className="stack">
-          <ChipStack amount={stack} size="sm" />
-          <span data-testid={`stack-${seat}`}>{chips(stack)}</span>
+          <Amount value={stack} testId={`stack-${seat}`} />
           <span className="sr-only"> chips</span>
         </span>
       </div>
@@ -64,8 +63,7 @@ function Seat({ game, seat, cards }: { game: GameView; seat: number; cards: stri
       </div>
       {bet > 0 && (
         <span className="bet">
-          <ChipStack amount={bet} size="sm" />
-          {chips(bet)}
+          <Amount value={bet} />
           <span className="sr-only"> bet</span>
         </span>
       )}

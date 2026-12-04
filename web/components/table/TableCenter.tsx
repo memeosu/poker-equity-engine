@@ -1,7 +1,5 @@
 import { PlayingCard } from "@/components/Card";
-import { ChipStack } from "@/components/chips/Chip";
-
-const chips = (n: number) => n.toLocaleString("en-US");
+import { Amount } from "@/components/table/Avatar";
 
 interface Props {
   board: string[];
@@ -11,7 +9,7 @@ interface Props {
   infoTestId?: string;
 }
 
-/** The middle of the table: five board slots and the pot as a chip pile with its number. */
+/** The middle of the table: five board slots and the pot. */
 export default function TableCenter({ board, pot, note, infoTestId }: Props) {
   // Cards that arrive together (the flop) deal in one after another.
   const firstNew = board.length <= 3 ? 0 : board.length - 1;
@@ -32,8 +30,7 @@ export default function TableCenter({ board, pot, note, infoTestId }: Props) {
           pot !== null && (
             <>
               <span className="label">Pot</span>
-              <ChipStack amount={pot} />
-              <span className="num">{chips(pot)}</span>
+              <Amount value={pot} className="num" />
             </>
           )
         )}

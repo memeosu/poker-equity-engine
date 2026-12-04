@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PlayingCard } from "@/components/Card";
-import { ChipStack, SeatChip } from "@/components/chips/Chip";
+import { Avatar } from "@/components/table/Avatar";
 import Icon from "@/components/Icon";
 
 const TOOLS = [
@@ -12,9 +12,9 @@ const TOOLS = [
 /** A still picture of a table in play. Decoration only: the names and cards are made up. */
 function SampleTable() {
   const seats = [
-    { name: "Ana", colour: "red", stack: 8650, timer: 0.62 },
-    { name: "Ben", colour: "blue", stack: 12400, timer: null },
-    { name: "Cleo", colour: "green", stack: 6200, timer: null },
+    { name: "Ana", tint: "rose", stack: 8650, timer: 0.62 },
+    { name: "Ben", tint: "sky", stack: 12400, timer: null },
+    { name: "Cleo", tint: "mint", stack: 6200, timer: null },
   ] as const;
   return (
     <div className="hub-table" aria-hidden="true">
@@ -23,10 +23,10 @@ function SampleTable() {
           <div className="seats" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
             {seats.map((s) => (
               <div key={s.name} className={`seat${s.timer !== null ? " acting" : ""}`}>
-                <SeatChip colour={s.colour} label={s.name.slice(0, 1)} timer={s.timer} />
+                <Avatar tint={s.tint} label={s.name.slice(0, 1)} timer={s.timer} />
                 <div className="who">
                   <span className="name">{s.name}</span>
-                  <span className="stack"><ChipStack amount={s.stack} size="sm" />{s.stack.toLocaleString("en-US")}</span>
+                  <span className="stack">{s.stack.toLocaleString("en-US")}</span>
                 </div>
               </div>
             ))}
@@ -37,12 +37,12 @@ function SampleTable() {
               <span className="pcard sm empty" />
               <span className="pcard sm empty" />
             </div>
-            <span className="pot"><span className="label">Pot</span><ChipStack amount={1200} />1,200</span>
+            <span className="pot"><span className="label">Pot</span><span className="amount">1,200</span></span>
           </div>
           <div className="seat mine">
             <div className="cards">
-              <PlayingCard card="As" />
-              <PlayingCard card="Kd" />
+              <PlayingCard card="As" size="lg" />
+              <PlayingCard card="Kd" size="lg" />
             </div>
           </div>
         </div>

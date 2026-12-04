@@ -56,6 +56,8 @@ from it rather than guessing. No real money ever touches it.
 - Name in use: "Poker Odds Lab". Telegram bot `@memeosuPokerBot`, Mini App name "pokernight".
 - Play money only: chips cannot be bought, cashed out or exchanged, and the app must say so
   plainly. No real-money features, no gambling connections, no casino upsell language.
+- Look (owner's pin, 2026-12-04): clean, mature and premium, in the spirit of Offsuit and a
+  little of Apple's own interfaces. No felt, neon or casino ornament.
 
 ## Evidence on Hand
 

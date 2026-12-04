@@ -1,121 +1,132 @@
 ---
 name: Poker Odds Lab
-description: A home-game chip case on a phone. Play-money Texas Hold'em for friends, with study tools beside it.
+description: Night Session. A quiet, near-black room, clean white cards and one violet for what is live. Play-money Texas Hold'em for friends, phone first.
 colors:
-  bg: "oklch(0.215 0.035 245)"
-  surface: "oklch(0.255 0.04 245)"
-  surface-2: "oklch(0.305 0.045 245)"
-  well: "oklch(0.28 0.05 242)"
-  well-hi: "oklch(0.32 0.055 240)"
-  text: "oklch(0.965 0.012 90)"
-  text-2: "oklch(0.84 0.025 245)"
-  text-3: "oklch(0.74 0.03 245)"
-  rail: "oklch(0.66 0.012 250)"
-  rail-hi: "oklch(0.9 0.008 250)"
-  rail-lo: "oklch(0.42 0.015 250)"
-  chip-ivory: "oklch(0.93 0.03 88)"
-  chip-red: "oklch(0.58 0.19 25)"
-  chip-green: "oklch(0.57 0.13 155)"
-  chip-blue: "oklch(0.57 0.12 245)"
-  chip-black: "oklch(0.2 0.012 260)"
-  on-accent: "oklch(0.22 0.035 245)"
-  win: "oklch(0.8 0.15 155)"
-  lose: "oklch(0.73 0.16 25)"
-  card: "oklch(0.985 0.006 90)"
-  card-red: "oklch(0.52 0.2 25)"
+  bg: "oklch(0.145 0.004 286)"
+  surface: "oklch(0.215 0.004 286)"
+  surface-2: "oklch(0.275 0.005 286)"
+  surface-3: "oklch(0.335 0.006 286)"
+  text: "oklch(0.97 0.002 286)"
+  text-2: "oklch(0.76 0.006 286)"
+  text-3: "oklch(0.66 0.008 286)"
+  hairline: "oklch(0.6 0.01 286 / 0.28)"
+  tint: "oklch(0.78 0.12 295)"
+  accent: "oklch(0.97 0.002 286)"
+  on-accent: "oklch(0.16 0.004 286)"
+  win: "oklch(0.8 0.17 150)"
+  lose: "oklch(0.7 0.19 25)"
+  card: "oklch(0.995 0 0)"
+  card-red: "oklch(0.6 0.21 25)"
 typography:
   display:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
-    fontSize: "clamp(2.5rem, 7vw, 4.25rem)"
+    fontFamily: "-apple-system, SF Pro Display, Inter, Segoe UI, system-ui, sans-serif"
+    fontSize: "clamp(2.5rem, 7.5vw, 4.5rem)"
     fontWeight: 700
-    lineHeight: 1
+    lineHeight: 1.02
+    letterSpacing: "-0.035em"
   title:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
-    fontSize: "1.625rem"
+    fontFamily: "-apple-system, SF Pro Display, Inter, Segoe UI, system-ui, sans-serif"
+    fontSize: "1.75rem"
     fontWeight: 700
-    lineHeight: 1.1
+    letterSpacing: "-0.022em"
+  amount:
+    fontFamily: "-apple-system, SF Pro Display, Inter, Segoe UI, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 300
+    letterSpacing: "-0.03em"
   body:
-    fontFamily: "Barlow, system-ui, sans-serif"
+    fontFamily: "-apple-system, SF Pro Text, Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
-    lineHeight: 1.55
-  ui:
-    fontFamily: "Barlow, system-ui, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 600
+    lineHeight: 1.5
   caption:
-    fontFamily: "Barlow, system-ui, sans-serif"
+    fontFamily: "-apple-system, SF Pro Text, Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
 rounded:
-  card: "6px"
-  panel: "20px"
-  rail: "36px"
+  field: "12px"
+  group: "18px"
+  sheet: "22px"
   pill: "999px"
 components:
   button-primary:
-    backgroundColor: "{colors.chip-ivory}"
+    backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
     rounded: "{rounded.pill}"
+    height: "52px"
   button-secondary:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.surface-2}"
     textColor: "{colors.text}"
     rounded: "{rounded.pill}"
-  table-well:
-    backgroundColor: "{colors.well}"
-    rounded: "{rounded.rail}"
-  result-card:
-    backgroundColor: "{colors.surface}"
+  preset-selected:
+    backgroundColor: "{colors.tint}"
+    textColor: "{colors.tint}"
+    rounded: "{rounded.pill}"
+  field:
+    backgroundColor: "{colors.surface-2}"
     textColor: "{colors.text}"
-    rounded: "{rounded.panel}"
+    rounded: "{rounded.field}"
+  grouped-list:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.group}"
 ---
 
 # Poker Odds Lab design
 
 ## Overview
 
-Chip Case: the app looks like the aluminium case friends open on poker night. The ground is matte navy vinyl, the table is a well inside a brushed-aluminium rail, and money is drawn as clay chips. It is a game first and phone first. The study tools (Odds, Hand charts, All-in or fold) share the same world but stay quiet.
+Night Session: clean, mature and premium, in the spirit of modern phone poker apps and Apple's own dark-mode interfaces. There is no felt, no rail and no casino ornament. The room is near-black, players are soft avatars, the cards are crisp white, and the numbers are large and light. The quality bar is the best poker apps on the App Store: it should feel native on an iPhone.
 
 ## Colors
 
-- Navy (`bg`, `surface`, `well`) is the only ground. There is no light theme.
-- Chip colours carry value and nothing else: ivory 25, red 100, green 500, blue 1,000, black 5,000. Seats take red, blue, green and black in seat order.
-- Ivory is the primary action. Only one ivory button shows at a time.
-- `win` and `lose` appear only on hand outcomes, never as decoration.
-- Body text is `text` or `text-2`. `text-3` is for captions on `bg` only; every pair meets 4.5:1.
+- The ground is near-black. Surfaces step lighter by level (`surface`, `surface-2`, `surface-3`) the way grouped lists do in dark mode. There are no borders between levels; only `hairline` separators inside a group.
+- **One colour, violet (`tint`)**, marks what is live: the acting player's timer ring, your turn, the selected bet amount, focus rings and text links. It is never used as decoration.
+- The primary action is a **white pill**. Only one shows at a time.
+- `win` and `lose` appear only on hand outcomes.
+- Seat avatars use four muted tints (rose, sky, mint, sand) in seat order.
 
 ## Typography
 
-Barlow Condensed at weight 700 for headings, table titles, the pot and stack numbers. Barlow for everything else. Numbers use tabular figures so stacks don't jitter.
+- The system font: SF Pro on Apple devices, with Inter everywhere else.
+- Headings are bold with tight tracking (-0.02 to -0.035em).
+- The pot is shown large and light (weight 300).
+- Every amount uses tabular figures.
 
 ## Layout
 
-- Phone first, built at 375px. The table is one column: other seats in a grid on top, the board and pot in the middle, your seat at the bottom.
-- On phones the action tray is pinned to the bottom of the screen under the thumb. From 64rem it sits in the page flow and the hand log moves to a 16rem side column.
-- The home page leads with two actions (Start a table, Play the computer). The study tools follow as row links.
+- Phone first, at 375px. On a table screen the other seats sit across the top, with the board and pot in the middle. At the bottom, your seat sits in a grouped panel with your cards at full size.
+- On phones the moves sit in a translucent sheet pinned to the bottom. From 64rem the sheet is a static panel and the hand log takes a side column.
+- The home page leads with one white and one grey button. The study tools follow as a single inset grouped list with chevrons.
 
 ## Elevation & Depth
 
-- Flat panels use a 1px hairline ring (`--shadow-border`), not drop shadows.
-- Only things you could pick up get a lift shadow: cards, chips and the primary button.
-- The rail is a gradient from `rail-hi` to `rail-lo`, the only metallic surface.
+- Depth comes from lighter surfaces, not shadows.
+- Only cards carry a shadow.
+- The nav and the action sheet are translucent, blurring the page behind them (`saturate(180%) blur(20px)`).
 
 ## Shapes
 
-Buttons and chips are round (pill or circle). Cards have small 6px corners. Panels use 20px, and the table rail 36px.
+- Buttons and presets are pills.
+- Fields are 12px, groups 18px, and the action sheet's top corners 22px.
+- Card corners are 13% of the card's width.
 
 ## Components
 
-- **Seat**: a seat chip with initials, the name, then the stack as chip art beside the exact number. While a seat acts, its chip has a ring that drains with the turn timer.
-- **ChipStack**: columns of chip edges, capped at six per column. Always aria-hidden and always beside the exact number.
-- **Table centre**: five board slots (empty ones dashed) and the pot pill.
-- **Action tray**: Fold (hidden when checking is free), Check or Call, quick amounts, and a Raise form with its allowed range written out.
-- **Result card**: who won and each player's net, in `win` or `lose`.
+- **Avatar:** initials on a soft tint. While the seat acts, a violet ring around it drains with the turn timer.
+- **Amount:** stacks, bets and the pot. When a number changes it settles into place: a 280ms rise from a slight blur. It is skipped with reduced motion, and the markup is only ever the number.
+- **Playing card:** a white face with the rank and a small suit in the top corner and a large suit at the bottom right. The back is graphite with a fine violet weave.
+- **Action sheet:** Fold (only when checking isn't free) is grey, Check or Call is white. Quick amounts are grey pills, and the selected one turns violet. A filled Raise field shows its range written out below it.
+- **Grouped list:** rows inside one rounded surface, separated by hairlines inset from the left.
 
 ## Do's and Don'ts
 
-- Do put an exact number beside every chip drawing. The art is decoration.
-- Do keep motion short and eased (`cubic-bezier(0.23, 1, 0.32, 1)`): buttons press to `scale(0.97)`, flop cards deal in 60ms apart, all under 300ms. Respect reduced motion.
+- Do keep one white primary action per screen and violet only for live state.
+- Do keep motion short and eased (`cubic-bezier(0.23, 1, 0.32, 1)`):
+  - buttons press to `scale(0.97)`;
+  - cards deal in 60ms apart;
+  - the action sheet rises with the drawer curve.
+
+  Everything stays under 300ms and respects reduced motion.
+- Don't bring back felt, wood, metal, neon or chip art. The numbers carry the money.
 - Don't add real-money language, prices or anything that suggests chips can be bought or cashed out.
 - Don't use emoji or unicode glyphs as icons. Use the SVG `Icon` component.
-- Don't add a second accent colour or a light theme.

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChipMark } from "@/components/chips/Chip";
+import { BrandMark } from "@/components/table/Avatar";
 
 // Each entry lists the paths it covers: Play holds the home hub and both ways to play,
 // Hand charts both charts.
@@ -20,7 +20,7 @@ export default function Nav() {
     <nav className="site" aria-label="Main">
       <div className="inner">
         <Link href="/" className="brand">
-          <ChipMark />
+          <BrandMark />
           <span>Poker Odds Lab</span>
         </Link>
         <div className="links">
