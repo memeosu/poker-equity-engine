@@ -46,8 +46,11 @@ SYSTEM_PROMPT = (
 DOCS_PROMPT = (
     "\n\nFor rules, poker terms and strategy ideas, call search_docs and base the explanation on "
     "what it returns. After a sentence that uses a source, put its ref in square brackets, like "
-    "[S1]. Cite only refs that search_docs returned. If the sources do not cover the question, "
-    "say so rather than answering from memory."
+    "[S1]. Cite only refs that search_docs returned. A cited sentence must say only what that "
+    "source says: put numbers from this hand or from other tools (bets, pot sizes, equities, "
+    "prices) in their own sentences without a ref, and do not credit a source with details it "
+    "does not state. If the sources do not cover the question, say so rather than answering "
+    "from memory."
 )
 
 REFUSAL_MESSAGE = (
