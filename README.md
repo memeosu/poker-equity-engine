@@ -178,8 +178,6 @@ CPython 3.13, single-threaded.
 |---|---:|---:|
 | Exact flop, heads-up | 1.84 ms | 1.00 ms |
 | Monte Carlo, 100k, seeded | 119.7 ms | 1.25 ms |
-| Kuhn CFR+, 1,000 iterations | 89.5 ms | 1.10 ms |
-| Leduc CFR+, 200 iterations | 562 ms | 1.07 ms |
 
 The cache helps most on expensive requests. For cheap exact equity, the saving is small because
 HTTP overhead dominates.
