@@ -15,7 +15,7 @@ import logging
 import threading
 import time
 from datetime import UTC, datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import openai
 from fastapi import APIRouter, HTTPException, Request
@@ -29,6 +29,9 @@ from .coach.pricing import cost_usd_or_ceiling
 from .db import CoachQuestionRow
 from .games import Db, Token, _load, _replay_for_review
 from .ratelimit import client_ip, ip_hash, seconds_to_utc_midnight, utc_midnight
+
+if TYPE_CHECKING:
+    from .rag.search import Reranker, Retriever
 
 log = logging.getLogger("pokerapi")
 
@@ -69,6 +72,16 @@ class CoachToolCall(BaseModel):
     is_error: bool
 
 
+class CoachCitation(BaseModel):
+    """A passage the answer cites with a [S<n>] marker, in order of first use."""
+
+    ref: str
+    title: str
+    section: str
+    url: str
+    snippet: str
+
+
 class CoachResponse(BaseModel):
     hand_number: int
     answer: str
@@ -76,6 +89,7 @@ class CoachResponse(BaseModel):
     model: str
     tool_calls: list[CoachToolCall]
     unverified_numbers: list[str]
+    citations: list[CoachCitation]
 
 
 router = APIRouter(tags=["coach"])
@@ -157,6 +171,8 @@ def post_coach(
             number=number,
             question=req.question,
             address=address,
+            retriever=request.app.state.retriever,
+            reranker=request.app.state.reranker,
         )
     finally:
         slots.release()
@@ -243,6 +259,8 @@ def _answer(
     number: int,
     question: str,
     address: str,
+    retriever: Retriever | None,
+    reranker: Reranker | None,
 ) -> CoachResponse:
     started = time.perf_counter()
     history = _history(session, game_id, number, settings.coach_history_turns)
@@ -269,6 +287,9 @@ def _answer(
             thinking=settings.coach_thinking,
             effort=settings.coach_effort,
             deadline=time.monotonic() + settings.coach_deadline_seconds,
+            retriever=retriever,
+            top_k=settings.rag_top_k,
+            reranker=reranker,
         )
     except openai.APIError as exc:
         # Log the error class only: the message can echo request details.
@@ -321,6 +342,10 @@ def _answer(
             for c in result.tool_calls
         ],
         unverified_numbers=result.unverified_numbers,
+        citations=[
+            CoachCitation(ref=c.ref, title=c.title, section=c.section, url=c.url, snippet=c.snippet)
+            for c in result.citations
+        ],
     )
 
 

@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: pgvector/pgvector:pg17
         env:
           POSTGRES_USER: poker
           POSTGRES_PASSWORD: poker
@@ -38,6 +38,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -e "./engine" -e "./api[dev]"
       - run: ruff check api
+      - name: The retrieval corpus bundle is up to date with docs/knowledge
+        run: python -m pokerapi.rag.build --check
       - run: pytest api/tests
       - name: Test again against PostgreSQL
         run: pytest api/tests

@@ -55,6 +55,20 @@ def _at_least_one(value: str, name: str) -> int:
     return number
 
 
+def _top_k(value: str) -> int:
+    number = int(value)
+    if not 1 <= number <= 10:
+        raise ValueError(f"RAG_TOP_K must be from 1 to 10, got {value!r}")
+    return number
+
+
+def _rerank(value: str) -> str:
+    v = value.strip().lower()
+    if v not in ("none", "llm"):
+        raise ValueError(f"RAG_RERANK must be none or llm, got {value!r}")
+    return v
+
+
 def _effort(value: str) -> str:
     v = value.strip().lower()
     if v not in ("low", "high", "max"):
@@ -103,6 +117,12 @@ class Settings:
                          (default 2.0)
     COACH_HISTORY_TURNS  earlier exchanges about the same hand sent to the model (default 3)
     GAMES_PER_IP_DAY     new games per client address per UTC day; 0 disables (default 50)
+    RAG_ENABLED          "1" or "0": document search over the bundled corpus; 0 turns it off and
+                         makes /docs/search answer 503 and the coach stop citing (default 1)
+    RAG_TOP_K            passages the coach's search_docs tool returns, 1 to 10 (default 4)
+    RAG_RERANK           "none" or "llm": ask the coach's model to reorder the top 10 passages
+                         for the coach (default none). The reranker's own tokens are not in the
+                         coach's cost ledger
     """
 
     allowed_origins: list[str] = field(default_factory=lambda: ["http://localhost:3000"])
@@ -137,6 +157,9 @@ class Settings:
     games_per_ip_day: int = 50
     proxy_hops: int = 1
     client_ip_header: str = ""
+    rag_enabled: bool = True
+    rag_top_k: int = 4
+    rag_rerank: str = "none"
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:
@@ -188,4 +211,7 @@ class Settings:
                 e.get("COACH_HISTORY_TURNS", "3"), "COACH_HISTORY_TURNS"
             ),
             games_per_ip_day=_non_negative_int(e.get("GAMES_PER_IP_DAY", "50"), "GAMES_PER_IP_DAY"),
+            rag_enabled=_flag(e.get("RAG_ENABLED", "1"), "RAG_ENABLED"),
+            rag_top_k=_top_k(e.get("RAG_TOP_K", "4")),
+            rag_rerank=_rerank(e.get("RAG_RERANK", "none")),
         )

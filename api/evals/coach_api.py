@@ -22,4 +22,5 @@ TOOL_SPECS = tools.TOOL_SPECS
 run_coach = agent.run_coach
 CoachResult = agent.CoachResult
 SYSTEM_PROMPT = agent.SYSTEM_PROMPT
+DOCS_PROMPT = agent.DOCS_PROMPT
 DEFAULT_MODEL = agent.DEFAULT_MODEL
