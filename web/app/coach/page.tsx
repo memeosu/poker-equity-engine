@@ -66,8 +66,8 @@ export default function CoachPage() {
       <section aria-labelledby="results-title">
         <h2 id="results-title">Measured, not promised</h2>
         <p className="muted mt-1">
-          240 test questions, from decision reviews to prompt injections, run against the coach. Results from the
-          latest recorded run.
+          240 test questions, from decision reviews to prompt injections, run against the coach. Figures from the
+          recorded runs in the project&rsquo;s benchmark reports.
         </p>
         <dl className="results">
           {RESULTS.map((r) => (
