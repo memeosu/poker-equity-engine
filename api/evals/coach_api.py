@@ -1,8 +1,12 @@
-"""The only place the evals import the coach package from, so the names used stay in one file."""
+"""The only place the evals import pokerapi (the coach and its document search) from, so the names
+used stay in one file."""
 
 from __future__ import annotations
 
 from pokerapi.coach import agent, context, grounding, llm, tools
+from pokerapi.rag import bundle as rag_bundle
+from pokerapi.rag import rerank as rag_rerank
+from pokerapi.rag import search as rag_search
 
 HandContext = context.HandContext
 LiveHandError = context.LiveHandError
@@ -24,3 +28,7 @@ CoachResult = agent.CoachResult
 SYSTEM_PROMPT = agent.SYSTEM_PROMPT
 DOCS_PROMPT = agent.DOCS_PROMPT
 DEFAULT_MODEL = agent.DEFAULT_MODEL
+Retriever = rag_search.Retriever
+LLMReranker = rag_rerank.LLMReranker
+RERANK_MODEL = rag_rerank.RERANK_MODEL
+load_bundle = rag_bundle.load_bundle
