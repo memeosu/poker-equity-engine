@@ -127,8 +127,8 @@ export default function PokerTable({ game, pending, error, onAction, onDeal, onL
 
         {error && <p className="error" role="alert">{error}</p>}
 
-        {game.result && <HandReviewPanel key={`review-${game.hand_number}`} handNumber={game.hand_number} />}
         {game.result && <CoachPanel key={`coach-${game.hand_number}`} handNumber={game.hand_number} />}
+        {game.result && <HandReviewPanel key={`review-${game.hand_number}`} handNumber={game.hand_number} />}
       </div>
 
       <aside className="log" aria-labelledby="log-title">

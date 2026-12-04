@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/table/Avatar";
 // Hand charts both charts.
 const LINKS = [
   ["/", "Play", ["/play", "/tables"]],
+  ["/coach", "Coach", []],
   ["/odds", "Odds", []],
   ["/ranges", "Hand charts", ["/pushfold"]],
 ] as const;

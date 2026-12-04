@@ -96,7 +96,8 @@ Night Session: clean, mature and premium, in the spirit of modern phone poker ap
 
 - Phone first, at 375px. On a table screen the other seats sit across the top, with the board and pot in the middle. At the bottom, your seat sits in a grouped panel with your cards at full size.
 - On phones the moves sit in a translucent sheet pinned to the bottom. From 64rem the sheet is a static panel and the hand log takes a side column.
-- The home page leads with one white and one grey button. The study tools follow as a single inset grouped list with chevrons.
+- The home page leads with one white and one grey button. The hand coach follows as its own feature section, then the study tools as a single inset grouped list with chevrons.
+- The nav is Play, Coach, Odds and Hand charts.
 
 ## Elevation & Depth
 
@@ -117,6 +118,13 @@ Night Session: clean, mature and premium, in the spirit of modern phone poker ap
 - **Playing card:** a white face with the rank and a small suit in the top corner and a large suit at the bottom right. The back is graphite with a fine violet weave.
 - **Action sheet:** Fold (only when checking isn't free) is grey, Check or Call is white. Quick amounts are grey pills, and the selected one turns violet. A filled Raise field shows its range written out below it.
 - **Grouped list:** rows inside one rounded surface, separated by hairlines inset from the left.
+- **Hand coach (the featured capability):** it appears in three places.
+  - **Coach page:** a feature hero with an example exchange, a "How it answers" three-step list, measured results as large light numbers in one hairline grid, and a live search over the coach's sources.
+  - **Home page:** a feature section that links to the Coach page.
+  - **In the game:** a chat panel that opens under every finished hand.
+
+  The coach's avatar is a violet speech mark. Your questions are violet bubbles on the right; answers are grey bubbles on the left, with numbered violet citation pills and a sources list. An inset "From the engine" block holds the computed number.
+- **Example content:** any made-up hand shown as an example is labelled "Example", and its numbers are the engine's real output for that hand.
 
 ## Do's and Don'ts
 

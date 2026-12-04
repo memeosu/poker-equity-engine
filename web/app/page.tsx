@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PlayingCard } from "@/components/Card";
 import { Avatar } from "@/components/table/Avatar";
+import CoachExample from "@/components/coach/CoachExample";
 import Icon from "@/components/Icon";
 
 const TOOLS = [
@@ -68,6 +69,20 @@ export default function HomePage() {
           <p className="hub-note">No sign-up: you pick a name when you sit down. Chips cannot be bought or cashed out.</p>
         </div>
         <SampleTable />
+      </section>
+
+      <section className="feature-hero coach-feature" aria-labelledby="coach-feature-title">
+        <CoachExample />
+        <div>
+          <h2 id="coach-feature-title">Ask the coach about any&nbsp;hand.</h2>
+          <p className="lead">
+            After a hand against the computer, ask why you lost the pot or what to do next time. The coach runs this
+            app&rsquo;s equity engine for every number and links the article behind each rule.
+          </p>
+          <div className="hub-actions">
+            <Link href="/coach" className="btn-secondary large">See how the coach works</Link>
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="tools-title">

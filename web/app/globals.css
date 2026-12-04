@@ -333,8 +333,8 @@ svg text { fill: var(--text-2); font-size: 11px; }
 
 /* coach sources: [S<n>] markers become small numbered links */
 .cite { font-size: 0.72em; line-height: 1; vertical-align: super; margin-inline-start: 0.1em; }
-.cite-link { display: inline-block; min-width: 1.4em; padding: 0.15em 0.3em; text-align: center; font-weight: 600; line-height: 1.2; color: var(--text); text-decoration: none; background: var(--surface-2); border-radius: 5px; }
-@media (hover: hover) { .cite-link:hover { background: oklch(1 0 0 / 0.14); } }
+.cite-link { display: inline-block; min-width: 1.5em; padding: 0.15em 0.35em; text-align: center; font-weight: 600; line-height: 1.2; color: var(--tint); text-decoration: none; background: var(--tint-soft); border-radius: 999px; }
+@media (hover: hover) { .cite-link:hover { background: oklch(0.78 0.12 295 / 0.28); } }
 
 /* ------------------------------------------------------------------ cards, restyled: clean white faces */
 .pcard {
@@ -514,3 +514,82 @@ svg text { fill: var(--text-2); font-size: 11px; }
 .text-ink-3 { color: var(--text-3); }
 .seat .tags:empty { display: none; }
 @media (min-width: 52rem) { .board .pcard.sm { --cw: 3.75rem; } }
+
+/* ------------------------------------------------------------------ the hand coach */
+.coachmark {
+  display: inline-grid; place-items: center; flex: none; width: 2.5rem; aspect-ratio: 1; border-radius: 50%;
+  background: linear-gradient(160deg, oklch(0.5 0.13 295), oklch(0.38 0.11 290)); color: oklch(0.96 0.03 295);
+}
+.coachmark.sm { width: 1.9rem; }
+.chat-head { display: flex; align-items: center; gap: 0.7rem; }
+.chat-head > span:not(.tag):not(.coachmark) { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.chat-head b, .chat-head h2 { font-size: var(--text-ui); font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+.chat { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.chat-turn { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.bubble { margin: 0; max-width: 92%; padding: 0.65rem 0.9rem; border-radius: 20px; font-size: var(--text-ui); line-height: 1.5; overflow-wrap: anywhere; }
+.bubble p { margin: 0; }
+.bubble.me { align-self: flex-end; background: oklch(0.52 0.13 293); color: oklch(0.99 0.01 295); border-end-end-radius: 6px; }
+.bubble.coach { align-self: flex-start; background: var(--surface-2); border-end-start-radius: 6px; display: flex; flex-direction: column; gap: 0.7rem; }
+.bubble.thinking { flex-direction: row; align-items: center; color: var(--text-2); }
+.sources { margin: 0; padding: 0.6rem 0 0; list-style: none; counter-reset: src; display: flex; flex-direction: column; gap: 0.45rem; box-shadow: 0 -0.5px 0 var(--hairline); }
+.sources li { counter-increment: src; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: 0.25rem; font-size: var(--text-caption); }
+.sources li::before { content: counter(src); grid-row: span 3; color: var(--tint); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sources a { color: var(--text); font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .sources a:hover { text-decoration: underline; } }
+.sources .snippet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.engine-call { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.55rem 0.7rem; border-radius: 12px; background: oklch(0 0 0 / 0.22); }
+.engine-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; font-size: var(--text-caption); color: var(--text-2); }
+.engine-row b { font-size: 1.25rem; font-weight: 600; color: var(--text); letter-spacing: -0.02em; }
+.engine-calls summary { font-size: var(--text-caption); color: var(--text-2); }
+.engine-calls ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; font-size: var(--text-caption); }
+
+/* the example on the home and coach pages: a phone-width card with a violet glow behind it */
+.coach-example {
+  margin: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1.1rem; border-radius: 28px; max-width: 26rem; width: 100%; justify-self: center;
+  background: radial-gradient(120% 70% at 100% 0%, oklch(0.78 0.12 295 / 0.13), transparent 60%), var(--surface);
+  box-shadow: inset 0 0 0 0.5px var(--hairline), 0 30px 60px -30px oklch(0.5 0.15 295 / 0.45);
+}
+.coach-example .tag { margin-inline-start: auto; }
+.coach-example figcaption { text-align: center; }
+
+/* the in-game panel */
+.coach-panel { margin-top: 1.25rem; padding: 1.1rem; border-radius: 24px; background: var(--surface); display: flex; flex-direction: column; gap: 1rem; }
+.coach-panel .bubble.coach { background: var(--surface-2); }
+.coach-panel .presets { margin: 0; }
+
+/* a filled field with its button inside, for asking and searching */
+.search-field { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.3rem 0.3rem 0.9rem; border-radius: 999px; background: var(--surface-2); }
+.search-field:focus-within { box-shadow: 0 0 0 2px var(--tint); }
+.search-field input { flex: 1; min-width: 0; background: transparent; border: 0; padding: 0.4rem 0; min-height: 2.5rem; }
+.search-field input:focus-visible { outline: none; }
+.search-field .btn { min-height: 2.5rem; flex: none; }
+
+/* feature sections: text beside a showcase */
+.feature-hero { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 52rem) { .feature-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3.5rem; } }
+.feature-hero .lead { color: var(--text-2); font-size: 1.1875rem; line-height: 1.45; max-width: 36ch; margin: 1rem 0 0; letter-spacing: -0.012em; }
+.coach-feature h2 { font-size: clamp(2rem, 5.5vw, 2.75rem); letter-spacing: -0.03em; line-height: 1.05; }
+@media (min-width: 52rem) { .coach-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } }
+@media (max-width: 51.99rem) { .coach-feature > div { order: -1; } }
+
+.coach-page { display: grid; gap: 3.5rem; }
+.steps { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
+@media (min-width: 52rem) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
+.steps li { display: flex; gap: 0.9rem; align-items: flex-start; }
+.steps h3 { font-size: var(--text-body); margin-bottom: 0.3rem; }
+.steps p { color: var(--text-2); font-size: var(--text-ui); margin: 0; }
+.step-n { flex: none; display: inline-grid; place-items: center; width: 1.75rem; aspect-ratio: 1; border-radius: 50%; background: var(--tint-soft); color: var(--tint); font-weight: 600; font-size: var(--text-caption); }
+.results { margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1px; border-radius: 20px; overflow: hidden; background: var(--hairline); }
+.results > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.35rem; padding: 1.1rem 1.2rem 1.25rem; background: var(--surface); }
+.results dt { color: var(--text-2); font-size: var(--text-ui); }
+.results dd { margin: 0; font-family: var(--font-display); font-weight: 300; font-size: clamp(2rem, 6vw, 2.5rem); line-height: 1.05; letter-spacing: -0.035em; }
+.source-search { margin-top: 1.25rem; max-width: 44rem; }
+.hits { margin: 1.25rem 0 0; padding: 0; list-style: none; border-radius: 18px; background: var(--surface); overflow: hidden; }
+.hit { display: flex; gap: 0.85rem; padding: 0.9rem 1rem; position: relative; }
+.hit + .hit::before { content: ""; position: absolute; inset: 0 0 auto 3.35rem; height: 0.5px; background: var(--hairline); }
+.hit-rank { flex: none; width: 1.5rem; color: var(--tint); font-weight: 600; font-size: var(--text-ui); }
+.hit-title { margin: 0; font-size: var(--text-ui); }
+.hit-title a { font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .hit-title a:hover { text-decoration: underline; } }
+.hit-snippet { margin: 0.25rem 0 0.3rem; color: var(--text-2); font-size: var(--text-caption); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.engine-row b { flex: none; white-space: nowrap; }
