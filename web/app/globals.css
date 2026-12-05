@@ -1,4 +1,4 @@
-/* RoyAI Flush: Night Session. A quiet, near-black room; white cards; one violet for what is live. */
+/* Suited: Night Session. A quiet, near-black room; white cards; one violet for what is live. */
 
 /* Tailwind theme and utilities only. Its global reset ("preflight") is left out so the styles
    below, which are not in a layer and therefore win over utilities, keep working unchanged. */
@@ -178,9 +178,6 @@ nav.site .brand {
   display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.015em;
   color: var(--text); text-decoration: none; margin-inline-end: 1.25rem; white-space: nowrap; flex: none;
 }
-/* the name in card colours: card white, with "AI" in card red */
-nav.site .wordmark { color: var(--card); }
-nav.site .wordmark .ai { color: var(--card-red); }
 nav.site .links { display: flex; gap: 0.15rem; overflow-x: auto; scrollbar-width: none; margin-inline-start: auto; }
 nav.site .links::-webkit-scrollbar { display: none; }
 nav.site a.link {

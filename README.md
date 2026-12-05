@@ -1,6 +1,6 @@
-# RoyAI Flush
+# Suited
 
-Play poker with friends, then let an AI coach explain your hands. (The name reads as "Royal Flush", with AI for the coach. It was called Poker Odds Lab before.)
+Play poker with friends, then let an AI coach explain your hands. (It was called Poker Odds Lab before.)
 
 Under the hood it is a poker analysis tool built for study: hand evaluation, equity calculation, range tools,
 game-theory solvers, a heads-up push/fold Nash solver, and play-money Texas Hold'em: against
