@@ -61,7 +61,7 @@ from it rather than guessing. No real money ever touches it.
 
 ## Evidence on Hand
 
-- Live app: https://poker-equity-engine.vercel.app. Real engine output (equity, push/fold
+- Live app: https://suited-ai.vercel.app (the old address, https://poker-equity-engine.vercel.app, also works). Real engine output (equity, push/fold
   frequencies, hand review numbers) can be shown.
 - No users, testimonials, ratings, player counts or screenshots from real games exist. Do not
   invent them.
